@@ -1,0 +1,42 @@
+[
+ {
+  "slug": "ai-machine-learning",
+  "name": "AI/Machine Learning"
+ },
+ {
+  "slug": "email-marketing",
+  "name": "Email Marketing"
+ },
+ {
+  "slug": "graphic-design",
+  "name": "Graphic Design"
+ },
+ {
+  "slug": "online-advertising",
+  "name": "Online Advertising"
+ },
+ {
+  "slug": "search-engine-optimization",
+  "name": "Search Engine Optimization"
+ },
+ {
+  "slug": "social-media-marketing",
+  "name": "Social Media Marketing"
+ },
+ {
+  "slug": "strategic-marketing-planning",
+  "name": "Strategic Marketing Planning"
+ },
+ {
+  "slug": "uncategorized",
+  "name": "Uncategorized"
+ },
+ {
+  "slug": "video",
+  "name": "Video"
+ },
+ {
+  "slug": "web-design",
+  "name": "Web Design"
+ }
+]

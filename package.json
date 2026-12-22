@@ -1,0 +1,11 @@
+{
+  "name": "zellusmarketing",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --serve",
+    "check": "node check.mjs"
+  },
+  "engines": { "node": ">=21" }
+}

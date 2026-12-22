@@ -1,0 +1,107 @@
+{
+ "sub": "Social Intelligence",
+ "name": "Influence Quotient",
+ "intro": "Your customers are scrolling right now. Are they seeing you—or your competitor? In Alabama, word-of-mouth has gone digital. A share in a Huntsville neighborhood Facebook group or a tag in a Gulf Shores vacation story can bring you more business than any billboard. This scorecard measures how well you're showing up, engaging, and spreading—using free tools you already have on your phone.",
+ "tags": [
+  "Social",
+  "Social Ads",
+  "Video"
+ ],
+ "scale": [
+  {
+   "t": "Basic",
+   "n": "1",
+   "p": "Rarely post; little to no engagement."
+  },
+  {
+   "t": "Developing",
+   "n": "2",
+   "p": "Occasional posts; some likes/comments but inconsistent."
+  },
+  {
+   "t": "Established",
+   "n": "3",
+   "p": "Regular posting schedule; steady engagement and growth."
+  },
+  {
+   "t": "Advanced",
+   "n": "4",
+   "p": "Strong community interaction; content gets shared; paid boosts used smartly."
+  },
+  {
+   "t": "Optimized",
+   "n": "5",
+   "p": "High engagement; user-generated content; clear lead/sales impact."
+  }
+ ],
+ "areas": [
+  {
+   "t": "Consistent Posting",
+   "q": "Do you post at least 3–5 times per week across your main platforms? Content calendar in place?",
+   "n": "Phone photos/videos—authenticity wins locally."
+  },
+  {
+   "t": "Platform Choice & Profiles",
+   "q": "Are your profiles complete and optimized on the right platforms for your audience (e.g., Facebook/Instagram for most Alabama SMBs, LinkedIn for Huntsville B2B)?",
+   "n": "Claim consistent handles; add location info."
+  },
+  {
+   "t": "Engagement Rate",
+   "q": "Do posts average decent interaction (likes, comments, shares) relative to follower count? (Aim: 2–5% engagement rate)",
+   "n": "Check Insights on each platform."
+  },
+  {
+   "t": "Community Interaction",
+   "q": "Do you reply to comments/messages within 24 hours? Ask questions to spark conversation?",
+   "n": "Personal responses build loyalty fast."
+  },
+  {
+   "t": "Local & Relatable Content",
+   "q": "Do you share Alabama-specific content (events, seasons, local pride, customer stories)?",
+   "n": "Tag local hashtags like #HuntsvilleAL."
+  },
+  {
+   "t": "Video Content",
+   "q": "Do you post short videos (Reels, TikToks, YouTube Shorts) regularly? Videos get higher reach.",
+   "n": "Smartphone vertical videos—no fancy gear needed."
+  },
+  {
+   "t": "Paid Social Boosts",
+   "q": "Do you run small targeted ads or boost posts ($50–200/month) to local audiences? Track results?",
+   "n": "Start with boosting best organic posts."
+  },
+  {
+   "t": "Shares & Virality",
+   "q": "Do posts occasionally get shared beyond your followers? User-generated content encouraged?",
+   "n": "Run simple contests or ask for tags."
+  },
+  {
+   "t": "Performance Tracking",
+   "q": "Do you check platform insights monthly? Know top-performing content types and best post times?",
+   "n": "Most platforms have free Insights tabs."
+  },
+  {
+   "t": "Growth & Impact",
+   "q": "Is your follower count growing steadily? Can you trace leads/phone calls/website visits to social?",
+   "n": "Use UTM links or ask \"How'd you find us?\""
+  }
+ ],
+ "guide": [
+  {
+   "t": "Low (Getting Started)",
+   "n": "1–2",
+   "p": "Claim your profiles and start posting consistently—focus on value and local flavor. Even 3 posts a week makes a difference."
+  },
+  {
+   "t": "Moderate (Good Rhythm)",
+   "n": "3",
+   "p": "You've got a rhythm. Prioritize responding to every comment and adding video content to boost your reach."
+  },
+  {
+   "t": "High (Strong Community)",
+   "n": "4+",
+   "p": "You've built a community. Layer in small paid boosts and encourage customers to share their experiences."
+  }
+ ],
+ "al": "Reaching a 3–4 on this scorecard turns social media from a time sink into a real growth engine. Local customers discover businesses through friends' shares, tagged stories, and community group recommendations. A single share from a happy customer in a Birmingham neighborhood group or a Huntsville mom's page can bring you more qualified leads than a month of ads."
+}

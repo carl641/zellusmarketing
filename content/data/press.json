@@ -1,0 +1,44 @@
+[
+ {
+  "name": "Forbes Business Council",
+  "img": "2023-12-forbes.webp",
+  "w": 253,
+  "h": 73,
+  "href": "https://www.forbes.com/councils/forbesbusinesscouncil/2026/02/04/the-four-iqs-of-smarter-marketing/"
+ },
+ {
+  "name": "Business Insider",
+  "img": "2023-08-1668401182785-0.webp",
+  "w": 300,
+  "h": 137,
+  "href": "https://markets.businessinsider.com/news/stocks/huntsville-company-become-first-ai-certified-agency-in-north-alabama-1032525880"
+ },
+ {
+  "name": "Huntsville Business Journal",
+  "img": "2023-08-hbj-logo-1.webp",
+  "w": 435,
+  "h": 100,
+  "href": "https://huntsvillebusinessjournal.com/news/2023/06/06/carl-holden-zellus-marketing-top-40-under-40/"
+ },
+ {
+  "name": "Associated Press",
+  "img": "2023-08-ap-news-logo.webp",
+  "w": 500,
+  "h": 280,
+  "href": "https://apnews.com/press-release/marketersmedia/marketing-and-advertising-alabama-cleveland-74e00ccdb74b2b9845f77bf7c84d3154"
+ },
+ {
+  "name": "Alabama Reserve",
+  "img": "2023-08-logo.webp",
+  "w": 225,
+  "h": 112,
+  "href": "https://alabamareserve.com/press/huntsville-company-become-first-ai-certified-agency-in-north-alabama/95332"
+ },
+ {
+  "name": "MarketersMedia",
+  "img": "2023-08-mm-logo-802cc2f.webp",
+  "w": 169,
+  "h": 28,
+  "href": "https://news.marketersmedia.com/huntsville-company-become-first-ai-certified-agency-in-north-alabama/89104267"
+ }
+]
