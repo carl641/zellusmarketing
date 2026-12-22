@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /content/
+
+Sitemap: https://www.zellusmarketing.com/sitemap.xml
