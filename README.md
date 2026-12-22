@@ -11,6 +11,8 @@ The finished website sits in the root of this repo, so GitHub Pages serves it di
 | A page or post | `content/pages/*.html`, `content/posts/*.html` |
 | Phone, email, nav lists, tracking IDs, redirects | `content/site.json` |
 | Reviews, client logos, press, videos, scorecards | `content/data/*.json` |
+| Words people type into Ask Zellus, per page | `askWords` in `content/site.json` |
+| Menu map: city dots and Alabama outline | `content/data/map.json` (a new city in `site.json` needs a dot here) |
 | Header, footer, layouts | `build.mjs` |
 | Styles | `assets/styles.css` (city and industry pages also use `landing.css`) |
 | Behaviour | `assets/main.js` |

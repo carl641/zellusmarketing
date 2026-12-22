@@ -23,6 +23,24 @@
     ["Central Alabama", [["Birmingham", "/birmingham-marketing-agency/"], ["Hoover", "/hoover-digital-marketing-agency/"], ["Cullman", "/cullman-digital-marketing-agency/"], ["Gadsden", "/gadsden-digital-marketing-agency/"], ["Jasper", "/jasper-digital-marketing-agency/"], ["Tuscaloosa", "/tuscaloosa-digital-marketing-agency/"], ["Auburn", "/auburn-digital-marketing-agency/"], ["Montgomery", "/montgomery-digital-marketing-agency/"]]],
     ["South Alabama", [["Mobile", "/mobile-digital-marketing-agency/"], ["Gulf Shores", "/gulf-shores-digital-marketing-agency/"], ["Foley", "/foley-digital-marketing-agency/"], ["Dothan", "/dothan-digital-marketing-agency/"]]]
   ],
+  "askWords": {
+    "/huntsville-seo-agency/": "seo rank ranking google first page keywords found traffic",
+    "/huntsville-ai-marketing/": "ai chatgpt gemini claude perplexity cited geo aeo answer visibility",
+    "/local-seo/": "local map maps pack calls phone reviews gbp near",
+    "/huntsville-web-design/": "website site web redesign build rebuild page",
+    "/online-advertising/": "ads ad ppc google adwords facebook leads advertise paid",
+    "/hulu-advertising/": "hulu streaming tv television commercial advertise",
+    "/social-team/": "social facebook instagram linkedin tiktok grow followers",
+    "/video/": "video commercial explainer production",
+    "/graphic-design/": "logo brand branding graphics print",
+    "/strategic-marketing-planning/": "plan strategy roadmap budget",
+    "/what-is-digital-marketing/": "basics learn beginner",
+    "/about-us/": "about team who agency",
+    "/contact/": "contact quote audit call email price pricing cost talk",
+    "/marketing-blog/": "blog articles news",
+    "/foley-digital-marketing-agency/": "owa baldwin",
+    "/gulf-shores-digital-marketing-agency/": "beach baldwin"
+  },
   "redirects": {
     "/seo/": "/huntsville-seo-agency/",
     "/huntsville-seo/": "/huntsville-seo-agency/",
