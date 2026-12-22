@@ -1,12 +1,13 @@
-// Zero-dependency static build: content/*.html + templates -> site/**/index.html
+// Zero-dependency static build: content/*.html + templates -> <page>/index.html in the repo root,
+// where GitHub Pages serves it
 // Usage: node build.mjs            build everything
-//        node build.mjs --serve    build, then serve site/ at http://localhost:4173
+//        node build.mjs --serve    build, then serve it at http://localhost:4173
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
-const OUT = path.join(ROOT, 'site');
+const OUT = ROOT;
 const C = JSON.parse(fs.readFileSync(`${ROOT}/content/site.json`));
 const data = f => JSON.parse(fs.readFileSync(`${ROOT}/content/data/${f}.json`));
 const icons = data('icons');
@@ -98,6 +99,9 @@ const pal = `<dialog class="pal" aria-label="Ask Zellus"><form method="dialog"><
 
 const org = { '@type': 'ProfessionalService', '@id': C.url + '/#organization', name: C.name, url: C.url + '/', telephone: '+1-256-777-8848', email: C.email, foundingDate: '2012', logo: C.url + '/images/2025-12-zellus2026.webp', image: C.url + '/images/2024-10-huntsville-seo.webp', areaServed: 'Alabama', sameAs: C.social.map(s => s[2]) };
 
+// Marks generated pages, so a rebuild only ever deletes its own output.
+const MARK = '<meta name="generator" content="build.mjs">';
+
 function shell(p, main) {
   const url = p.slug === 'home' ? '/' : `/${p.path || p.slug}/`;
   const title = p.seoTitle || `${p.title} | Zellus Marketing`;
@@ -111,6 +115,7 @@ function shell(p, main) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+${MARK}
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 ${p.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${C.url}${url}">`}
@@ -214,11 +219,24 @@ const card = p => `<li><a href="/${p.slug}/">${p.image ? `<img src="${p.image.sr
 
 /* ---------- write ---------- */
 const urls = [];
-const put = (dir, html) => { const d = path.join(OUT, dir); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'index.html'), html); };
+// Templates and content use root links (/contact/). Written pages get relative ones, so the site works
+// both at a domain root and under a subfolder such as carl641.github.io/zellusmarketing/.
+const relative = (html, dir) => {
+  const up = '../'.repeat(dir.split('/').filter(Boolean).length) || './';
+  return html.replace(/(\s(?:href|src)="|content="0;url=)\/(?!\/)/g, `$1${up}`);
+};
+const RESERVED = ['content', 'assets', 'images', 'node_modules'];
+const put = (dir, html) => { if (RESERVED.includes(dir.split('/').filter(Boolean)[0])) throw new Error(`"${dir}" is a source folder, pick another page name`); html = relative(html, dir); const d = path.join(OUT, dir); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'index.html'), html); };
 const index = [];
 
-// Remove previously generated HTML, keep assets/ and images/ (they are source files).
-for (const e of fs.readdirSync(OUT)) if (!['assets', 'images'].includes(e)) fs.rmSync(path.join(OUT, e), { recursive: true });
+// Remove previously generated pages. Everything without the generator mark is left alone.
+const clean = dir => {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) if (e.isDirectory() && !e.name.startsWith('.') && !(dir === OUT && RESERVED.includes(e.name))) clean(path.join(dir, e.name));
+  const f = path.join(dir, 'index.html');
+  if (fs.existsSync(f) && fs.readFileSync(f, 'utf8').includes(MARK)) fs.rmSync(f);
+  if (dir !== OUT && !fs.readdirSync(dir).length) fs.rmdirSync(dir);
+};
+clean(OUT);
 
 for (const p of [...pages, ...posts]) {
   const main = layouts[p.layout || 'post'](p);
@@ -238,12 +256,16 @@ for (const c of cats) {
   const p = { slug: `category-${c.slug}`, path: `category/${c.slug}`, title: c.name, layout: 'blog', seoTitle: `${c.name} Articles | Zellus Marketing`, description: `Zellus Marketing articles about ${c.name}.` };
   put(p.path, shell(p, band(esc(c.name)) + `<div class="wrap blog">${catNav(c.slug)}<ul class="post-grid">${l.map(card).join('')}</ul></div>`)); urls.push([`/${p.path}/`]);
 }
-for (const [f, t] of Object.entries(C.redirects)) put(f, `<!doctype html><html lang="en"><meta charset="utf-8"><title>Redirecting</title><link rel="canonical" href="${C.url}${t}"><meta http-equiv="refresh" content="0;url=${t}"><a href="${t}">Continue</a></html>`);
+for (const [f, t] of Object.entries(C.redirects)) put(f, `<!doctype html><html lang="en"><meta charset="utf-8">${MARK}<title>Redirecting</title><link rel="canonical" href="${C.url}${t}"><meta http-equiv="refresh" content="0;url=${t}"><a href="${t}">Continue</a></html>`);
 fs.writeFileSync(`${OUT}/_redirects`, Object.entries(C.redirects).concat(Object.entries(data('old-images')).map(([f, t]) => [f, `/images/${t}`])).map(([f, t]) => `${f} ${t} 301`).join('\n') + '\n');
-fs.writeFileSync(`${OUT}/404.html`, shell({ slug: '404', title: 'Page not found', layout: 'page', noindex: true }, band("We can't find that page", "It may have moved. Search the site or head back to the home page.") + `<div class="wrap prose"><p><button type="button" class="btn" data-ask>Search the site</button> <a class="btn ghost" href="/">Home</a></p></div>`));
+// GitHub Pages shows 404.html at whatever address was asked for, so its links need a fixed base.
+const base = `<base href="/"><script>if (location.hostname.endsWith('.github.io')) document.querySelector('base').href = '/' + location.pathname.split('/')[1] + '/';</script>`;
+fs.writeFileSync(`${OUT}/404.html`, relative(shell({ slug: '404', title: 'Page not found', layout: 'page', noindex: true }, band("We can't find that page", "It may have moved. Search the site or head back to the home page.") + `<div class="wrap prose"><p><button type="button" class="btn" data-ask>Search the site</button> <a class="btn ghost" href="/">Home</a></p></div>`), '')
+  .replace('<meta charset="utf-8">', m => `${m}\n${base}`)
+  .replace('href="#main"', m => `${m} onclick="document.getElementById('main').scrollIntoView();return false"`));
 fs.writeFileSync(`${OUT}/search.json`, JSON.stringify(index));
 fs.writeFileSync(`${OUT}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, m]) => `<url><loc>${C.url}${u}</loc>${m ? `<lastmod>${m}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
-fs.writeFileSync(`${OUT}/robots.txt`, `User-agent: *\nDisallow:\n\nSitemap: ${C.url}/sitemap.xml\n`);
+fs.writeFileSync(`${OUT}/robots.txt`, `User-agent: *\nDisallow: /content/\n\nSitemap: ${C.url}/sitemap.xml\n`);
 console.log(`Built ${urls.length} pages, ${Object.keys(C.redirects).length} redirects.`);
 
 if (process.argv.includes('--serve')) {
@@ -251,7 +273,7 @@ if (process.argv.includes('--serve')) {
   http.createServer((q, r) => {
     let f = path.join(OUT, path.normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)));
     if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
-    const ok = f.startsWith(OUT) && fs.existsSync(f); if (!ok) f = `${OUT}/404.html`;
+    const ok = f.startsWith(OUT) && !path.relative(OUT, f).startsWith('.') && fs.existsSync(f); if (!ok) f = `${OUT}/404.html`;
     r.writeHead(ok ? 200 : 404, { 'content-type': T[path.extname(f).slice(1)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
   }).listen(process.env.PORT || 4173, () => console.log(`http://localhost:${process.env.PORT || 4173}`));
 }

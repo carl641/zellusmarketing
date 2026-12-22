@@ -1,14 +1,15 @@
-// Fails if any internal link, image, script or anchor in site/ points at nothing. Run after a build.
+// Fails if any internal link, image, script or anchor points at nothing. Run after a build.
 import fs from 'node:fs'; import path from 'node:path';
-const root = path.join(import.meta.dirname, 'site'), bad = new Map(); let n = 0;
+const root = import.meta.dirname, bad = new Map(); let n = 0;
 const redirects = new Set(fs.readFileSync(`${root}/_redirects`, 'utf8').split('\n').map(l => l.split(/\s+/)[0]));
-const files = fs.readdirSync(root, { recursive: true }).filter(f => f.endsWith('.html'));
+const files = fs.readdirSync(root, { recursive: true }).filter(f => f.endsWith('.html') && !/^(content|node_modules|\.git)[\\/]/.test(f));
 const ids = f => new Set([...fs.readFileSync(f, 'utf8').matchAll(/\sid="([^"]+)"/g)].map(m => m[1]));
 for (const f of files) {
   const h = fs.readFileSync(`${root}/${f}`, 'utf8');
-  for (const [, u] of h.matchAll(/\s(?:href|src)="([/#][^"]*|)"/g)) {
+  for (const [, u] of h.matchAll(/\s(?:href|src)="((?![a-z]+:)[^"]*)"/gi)) {
     if (u.includes("#:~:") || u.startsWith('//')) continue; n++;
-    const [p, hash] = u.split('#'), q = decodeURIComponent(p.split('?')[0]);
+    if (u.startsWith('/') && f !== '404.html') { bad.set(u, `${f}: root link, breaks under a subfolder`); continue; }
+    const [p, hash] = u.split('#'), raw = p.split('?')[0], q = raw && decodeURIComponent(new URL(raw, `http://x/${f}`).pathname);
     const t = !q ? `${root}/${f}` : q.endsWith('/') ? `${root}${q}index.html` : root + q;
     if (!(fs.existsSync(t) || redirects.has(q)) || (hash && fs.existsSync(t) && !ids(t).has(hash))) bad.set(u, f);
   }
