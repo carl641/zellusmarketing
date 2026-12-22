@@ -64,22 +64,36 @@ function postList(list) {
 }
 
 /* ---------- shell ---------- */
-const header = cur => {
-  const a = (t, h) => `<a href="${h}"${cur === h ? ' aria-current="page"' : ''}>${t}</a>`;
-  const svc = C.services.map(([g, l]) => `<div><h3>${g}</h3><ul>${l.map(([n, h, d]) => `<li><a href="${h}"><b>${esc(n)}</b><span>${esc(d)}</span></a></li>`).join('')}</ul></div>`).join('');
-  const loc = C.locations.map(([g, l]) => `<div><h3>${g}</h3><ul class="locs">${l.map(([n, h]) => `<li><a href="${h}">${n}, AL</a></li>`).join('')}</ul></div>`).join('');
-  const drop = (id, t, inner, foot) => `<li class="has-drop"><button type="button" aria-expanded="false" aria-controls="${id}">${t}${icon('caret-down')}</button><div class="drop" id="${id}"><div class="wrap"><div class="drop-grid">${inner}</div>${foot}</div></div></li>`;
+// One nav, two layouts: panels unfold inside the bar on desktop and become accordions on small screens.
+const map = data('map');
+const header = (cur, isPost) => {
+  const at = h => cur === h ? ' aria-current="page"' : '';
+  const link = (t, h, here) => `<li><a class="nav-top" href="${h}"${at(h) || (here ? ' aria-current="true"' : '')}>${t}</a></li>`;
+  const col = (id, t, items, cls = '') => `<div class="col ${cls}"><p class="col-h" id="${id}">${t}</p><ul aria-labelledby="${id}">${items}</ul>`;
+  const svc = C.services.map(([g, l], i) => col(`svc-${i}`, `${g}<i>.</i>`, l.map(([n, h, d]) => `<li><a href="${h}"${at(h)}><b>${esc(n)}</b><span>${esc(d)}</span></a></li>`).join('')) + '</div>').join('');
+  const loc = C.locations.map(([g, l], i, all) => col(`loc-${i}`, g, l.map(([n, h]) => `<li><a href="${h}" data-city="${n}"${at(h)}>${n}, AL</a></li>`).join(''), 'col-loc') + (i === all.length - 1 ? `<div class="hubs"><a href="/areas/"${at('/areas/')}>All Areas</a><a href="/alabama-seo-company/"${at('/alabama-seo-company/')}>Alabama SEO Company</a></div>` : '') + '</div>').join('');
+  const dots = Object.entries(map.cities).map(([n, [x, y]]) => `<circle data-city="${n}" cx="${x}" cy="${y}" r="4.5"/>`).join('');
+  const drop = (id, t, links, inner) => `<li><button type="button" class="nav-top${links.some(x => x[1].some(y => y[1] === cur)) ? ' here' : ''}" data-panel="${id}" aria-expanded="false" aria-controls="p-${id}">${t}${icon('caret-down')}</button><div class="panel" id="p-${id}"><div class="panel-in">${inner}</div></div></li>`;
   return `<a class="skip" href="#main">Skip to content</a>
-<div class="topbar"><div class="wrap"><button type="button" class="ask" data-ask><b>Ask Zellus</b><span>I want to show up in ChatGPT…</span><kbd>Ctrl K</kbd></button><a class="topbar-tel" href="${C.phoneHref}">${icon('phone')}${C.phone}</a></div></div>
-<header class="head"><div class="wrap">
+<header class="head"><div class="island">
+<div class="strip"><button type="button" class="strip-ask" data-ask aria-expanded="false" aria-controls="p-ask"><b>Ask Zellus</b><span class="tick" aria-hidden="true">I want to rank #1 on Google…</span><kbd aria-hidden="true">Ctrl K</kbd></button><a class="strip-call" href="${C.phoneHref}">${icon('phone')}${C.phone}</a></div>
+<div class="bar">
 <a class="brand" href="/" aria-label="Zellus Marketing, home"><img src="/images/2025-12-zellus2026.webp" alt="Zellus Marketing" width="347" height="223"></a>
-<button type="button" class="burger" aria-expanded="false" aria-controls="nav"><span class="sr">Menu</span>${icon('list')}${icon('x')}</button>
-<nav id="nav" aria-label="Main"><ul>
-<li>${a('Home', '/')}</li><li>${a('About', '/about-us/')}</li>
-${drop('d-svc', 'Services', svc, `<p class="drop-foot">Not sure where to start? Score your marketing across the 4 IQs. <a href="/information-quotient-data-intelligence/">Take the Scorecard</a></p>`)}
-<li>${a('A.I.', '/huntsville-ai-marketing/')}</li><li>${a('SEO', '/huntsville-seo-agency/')}</li><li>${a('Blog', '/marketing-blog/')}</li>
-${drop('d-loc', 'Locations', loc, `<p class="drop-foot"><a href="/areas/">All areas</a> <a href="/alabama-seo-company/">Alabama SEO Company</a></p>`)}
-</ul></nav>${btn('Contact Us', '/contact/', 'head-cta')}
+<a class="bar-tel" href="${C.phoneHref}">${icon('phone')}${C.phone}</a>
+<button type="button" class="burger" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i><i></i><i></i></button>
+<nav id="nav" aria-label="Main">
+<div class="panel panel-ask" id="p-ask"><div class="panel-in"><form class="ask" role="search"><label for="q">What do you need help with?</label><div class="ask-box">${icon('magnifying-glass')}<input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="I want to rank #1 on Google…"></div></form>
+<ul class="chips" aria-label="Popular requests"><li><a href="/huntsville-seo-agency/">Rank #1 on Google</a></li><li><a href="/huntsville-ai-marketing/">Show up in ChatGPT</a></li><li><a href="/huntsville-web-design/">Get a new website</a></li><li><a href="/local-seo/">Get more phone calls</a></li><li><a href="/hulu-advertising/">Advertise on Hulu</a></li><li><a href="/social-team/">Grow on social</a></li></ul>
+<ul class="hits" aria-label="Results" hidden></ul><p class="ask-none" hidden>No page matches that. Try a service or a city, or <a href="/contact/">contact us</a> and we'll point you the right way.</p><p class="sr" role="status"></p></div></div>
+<ul class="nav-list">
+${link('Home', '/')}${link('About', '/about-us/')}
+${drop('svc', 'Services', C.services, `<div class="cols">${svc}</div><div class="iq-strip"><p>Not sure where to start? Score your marketing across the 4 IQs.</p><ul>${iqs.map(([n, s]) => `<li><a href="/${s}/"${at(`/${s}/`)}>${n.replace(' Quotient', '')}</a></li>`).join('')}</ul></div>`)}
+${link('A.I.', '/huntsville-ai-marketing/')}${link('SEO', '/huntsville-seo-agency/')}${link('Blog', '/marketing-blog/', isPost)}
+${drop('loc', 'Locations', C.locations, `<div class="cols cols-loc"><div class="almap" aria-hidden="true"><svg viewBox="${map.viewBox}"><path d="${map.path}"/>${dots}</svg><span class="almap-tip"></span></div>${loc}</div>`)}
+</ul></nav>
+<a class="bar-cta" href="/contact/"${at('/contact/')}>Contact Us</a>
+</div>
+<div class="stage"></div>
 </div></header>`;
 };
 const footer = slug => `<footer class="foot"><div class="wrap">
@@ -93,9 +107,6 @@ ${/^(contact|thank-you-confirmation)$/.test(slug) ? '' : `<div class="foot-cta">
 </div>
 <p class="legal">© ${new Date().getFullYear()} Zellus Digital Marketing. All rights reserved. <a href="/privacy-policy/">Privacy Policy</a> <a href="/terms-and-conditions/">Terms and Conditions</a></p>
 </div></footer>`;
-
-const pal = `<dialog class="pal" aria-label="Ask Zellus"><form method="dialog"><label class="sr" for="q">What do you need help with?</label><input id="q" type="search" autocomplete="off" placeholder="What do you need help with?"><button aria-label="Close">${icon('x')}</button></form>
-<ul class="pal-list"><li><a href="/huntsville-seo-agency/">Rank #1 on Google</a></li><li><a href="/huntsville-ai-marketing/">Show up in ChatGPT</a></li><li><a href="/huntsville-web-design/">Get a new website</a></li><li><a href="/local-seo/">Get more phone calls</a></li><li><a href="/hulu-advertising/">Advertise on Hulu</a></li><li><a href="/social-team/">Grow on social</a></li></ul><p class="pal-none" hidden>No matching pages. <a href="/contact/">Contact us</a> and we'll point you the right way.</p></dialog>`;
 
 const org = { '@type': 'ProfessionalService', '@id': C.url + '/#organization', name: C.name, url: C.url + '/', telephone: '+1-256-777-8848', email: C.email, foundingDate: '2012', logo: C.url + '/images/2025-12-zellus2026.webp', image: C.url + '/images/2024-10-huntsville-seo.webp', areaServed: 'Alabama', sameAs: C.social.map(s => s[2]) };
 
@@ -134,12 +145,11 @@ ${p.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" 
 <script src="/assets/main.js" defer data-gtag="${C.gtag}" data-host="${new URL(C.url).host}" data-hubspot="https://js.hsforms.net/forms/embed/${C.hubspot.portal}.js"></script>${p.js ? `\n<script src="${p.js}" defer></script>` : ''}
 </head>
 <body class="p-${p.slug} l-${p.layout || 'post'}">
-${header(url)}
+${header(url, !!p.date || url.startsWith('/category/'))}
 <main id="main">
 ${main}
 </main>
 ${footer(p.slug)}
-${pal}
 </body>
 </html>
 `;
@@ -263,7 +273,12 @@ const base = `<base href="/"><script>if (location.hostname.endsWith('.github.io'
 fs.writeFileSync(`${OUT}/404.html`, relative(shell({ slug: '404', title: 'Page not found', layout: 'page', noindex: true }, band("We can't find that page", "It may have moved. Search the site or head back to the home page.") + `<div class="wrap prose"><p><button type="button" class="btn" data-ask>Search the site</button> <a class="btn ghost" href="/">Home</a></p></div>`), '')
   .replace('<meta charset="utf-8">', m => `${m}\n${base}`)
   .replace('href="#main"', m => `${m} onclick="document.getElementById('main').scrollIntoView();return false"`));
-fs.writeFileSync(`${OUT}/search.json`, JSON.stringify(index));
+// Search results use the menu's own names, plus the everyday words people ask with (askWords in site.json).
+const named = new Map([...C.services.flatMap(x => x[1]).map(([n, h]) => [h, [n, 'Service']]), ...C.locations.flatMap(x => x[1]).map(([n, h]) => [h, [`${n}, AL`, 'Location']])]);
+fs.writeFileSync(`${OUT}/search.json`, JSON.stringify(index.map(p => {
+  const [t, g] = named.get(p.u) || [p.t, p.b ? 'Article' : 'Page'];
+  return { ...p, t, g, k: [t === p.t ? '' : p.t, C.askWords[p.u]].filter(Boolean).join(' ') || undefined };
+})));
 fs.writeFileSync(`${OUT}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, m]) => `<url><loc>${C.url}${u}</loc>${m ? `<lastmod>${m}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(`${OUT}/robots.txt`, `User-agent: *\nDisallow: /content/\n\nSitemap: ${C.url}/sitemap.xml\n`);
 console.log(`Built ${urls.length} pages, ${Object.keys(C.redirects).length} redirects.`);

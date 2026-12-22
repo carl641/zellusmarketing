@@ -17,32 +17,140 @@
     forms.forEach(f => io.observe(f));
   }
 
-  // Navigation
-  const burger = $('.burger'), nav = $('#nav'), drops = $$('.has-drop');
-  const setDrop = (li, on) => { li.classList.toggle('open', on); $('button', li).setAttribute('aria-expanded', on); };
-  const closeDrops = keep => drops.forEach(d => d !== keep && setDrop(d, false));
-  burger.addEventListener('click', () => burger.setAttribute('aria-expanded', nav.classList.toggle('open')));
-  drops.forEach(d => $('button', d).addEventListener('click', () => { closeDrops(d); setDrop(d, !d.classList.contains('open')); }));
-  document.addEventListener('click', e => { if (!e.target.closest('.has-drop')) closeDrops(); });
+  // Navigation: panels unfold inside the island on desktop, accordions in the full-height menu below 1081px
+  const head = $('.head'), island = $('.island'), stage = $('.stage'), burger = $('.burger'), nav = $('#nav'), ask = $('.strip-ask'), q = $('#q');
+  const wide = matchMedia('(min-width:1081px)'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const panels = $$('.panel', head), trigger = p => $(`[aria-controls="${p.id}"]`, head);
+  let open = null, pinned = false, back = null, timer;
+
+  // Fit the island to the open panel, and scroll the panel itself if the window is too short for it.
+  const fit = () => {
+    if (!open || !wide.matches) return;
+    const room = innerHeight - open.offsetTop - 34;
+    open.style.setProperty('--room', room + 'px');
+    stage.style.height = Math.min(open.firstElementChild.offsetHeight + 2, room) + 'px';
+  };
+  const grow = new ResizeObserver(fit);
+  panels.forEach(p => grow.observe(p.firstElementChild));
+  addEventListener('resize', fit);
+
+  const show = (p, pin) => {
+    clearTimeout(timer);
+    if (p === open) { pinned ||= pin; return; }
+    if (open && wide.matches && !calm) p.firstElementChild.animate([{ translate: panels.indexOf(p) > panels.indexOf(open) ? '32px 0' : '-32px 0' }, { translate: '0 0' }], { duration: 350, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    panels.forEach(x => { x.classList.toggle('show', x === p); trigger(x).setAttribute('aria-expanded', x === p); });
+    open = p; pinned = !!pin;
+    head.classList.toggle('open', wide.matches); fit();
+  };
+  const hide = refocus => {
+    clearTimeout(timer);
+    if (!open) return;
+    const t = trigger(open);
+    open.classList.remove('show'); t.setAttribute('aria-expanded', false);
+    if (refocus) (open.id === 'p-ask' && back?.isConnected ? back : t).focus();
+    open = back = null; pinned = false; stage.style.height = ''; head.classList.remove('open');
+  };
+  const menu = on => {
+    if (!on) hide();
+    head.classList.toggle('menu', on); burger.setAttribute('aria-expanded', on);
+    $$('main,.foot').forEach(e => { e.inert = on; });
+  };
+  const openAsk = () => {
+    if (!wide.matches) menu(true);
+    else { const from = document.activeElement; show($('#p-ask'), true); if (from && !island.contains(from)) back = from; }
+    q.focus(); q.select(); loadIndex();
+  };
+
+  $$('[data-panel]', nav).forEach(b => {
+    const p = $('#' + b.getAttribute('aria-controls'));
+    // A click keeps a hovered panel open; only a second click closes it.
+    b.addEventListener('click', () => { if (open === p && (pinned || !wide.matches)) hide(); else show(p, true); });
+    b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && wide.matches && open?.id !== 'p-ask') { clearTimeout(timer); timer = setTimeout(show, open ? 140 : 80, p); } });
+    b.addEventListener('pointerleave', () => clearTimeout(timer));
+  });
+  island.addEventListener('pointerleave', e => { clearTimeout(timer); if (e.pointerType === 'mouse' && wide.matches && !pinned) timer = setTimeout(hide, 300); });
+  island.addEventListener('pointerenter', () => clearTimeout(timer));
+  $$('[data-ask]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); open?.id === 'p-ask' && b === ask ? hide() : openAsk(); }));
+  burger.addEventListener('click', () => menu(!head.classList.contains('menu')));
+  wide.addEventListener('change', () => menu(false));
+  document.addEventListener('click', e => { if (wide.matches && !island.contains(e.target)) hide(); });
+  document.addEventListener('focusin', e => { if (open && wide.matches && !open.contains(e.target) && e.target !== trigger(open) && e.target.matches(':focus-visible')) hide(); });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { const o = drops.find(d => d.classList.contains('open')); if (o) { setDrop(o, false); $('button', o).focus(); } }
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPal(); }
+    if (e.key === 'Escape') {
+      if (open) hide(true);
+      else if (head.classList.contains('menu')) { menu(false); burger.focus(); }
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openAsk(); }
   });
 
+  // Fold the top strip away while reading down; bring it back on the way up.
+  let lastY = scrollY;
+  const onScroll = () => {
+    const y = Math.max(0, scrollY);
+    head.classList.toggle('scrolled', y > 8);
+    if (Math.abs(y - lastY) < 8 && y > 8) return;
+    if (!open && !ask.matches(':focus-visible')) head.classList.toggle('compact', y > lastY && y > 160);
+    lastY = y;
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
   // Ask Zellus: search across every page and post
-  const pal = $('.pal'), q = $('#q'), list = $('.pal-list'), none = $('.pal-none'), initial = list.innerHTML;
-  let idx;
-  const openPal = async () => { if (!pal.open) pal.showModal(); q.focus(); idx ??= await fetch(new URL('search.json', root)).then(r => r.json()).catch(() => []); };
-  $$('[data-ask]').forEach(b => b.addEventListener('click', openPal));
-  pal.addEventListener('click', e => { if (e.target === pal) pal.close(); });
-  q.addEventListener('input', () => {
-    const w = q.value.toLowerCase().split(/\s+/).filter(x => x.length > 1);
-    if (!w.length || !idx) { list.innerHTML = initial; none.hidden = true; return; }
-    const hits = idx.map(p => { const t = p.t.toLowerCase(), d = p.d.toLowerCase(); return [w.reduce((n, x) => n + (t.includes(x) ? 4 : 0) + (d.includes(x) ? 1 : 0), 0) - p.b * .5, p]; }).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, 8);
-    list.replaceChildren(...hits.map(([, p]) => { const li = document.createElement('li'), a = document.createElement('a'), s = document.createElement('span'); a.href = new URL('.' + p.u, root); a.textContent = p.t; s.textContent = p.d; a.append(s); li.append(a); return li; }));
-    none.hidden = hits.length > 0;
+  const hints = ['I want to rank #1 on Google…', 'I want to show up in ChatGPT…', 'I need a new website…', 'I want more phone calls…', 'I want to advertise on Hulu…'];
+  const tick = $('.tick'), hits = $('.hits'), chips = $('.chips'), none = $('.ask-none'), status = $('[role=status]', nav);
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) $('kbd', ask).textContent = '⌘ K';
+  // The prompt runs through its examples once, then rests.
+  let hint = 0;
+  const cycle = calm ? 0 : setInterval(() => {
+    if (document.hidden || open || !wide.matches || ask.matches(':hover,:focus-visible')) return;
+    tick.classList.add('fade');
+    setTimeout(() => { hint = (hint + 1) % hints.length; tick.textContent = q.placeholder = hints[hint]; tick.classList.remove('fade'); if (!hint) clearInterval(cycle); }, 250);
+  }, 3200);
+
+  const filler = new Set('i a an the to in on of for and or my me we our us it is be can do how what with want need would like help get more show up at from'.split(' '));
+  const words = s => s.toLowerCase().replace(/a\.i\./g, 'ai').split(/[^a-z0-9]+/).filter(Boolean);
+  let idx, loading;
+  const loadIndex = () => loading ??= fetch(new URL('search.json', root)).then(r => r.json()).then(l => { idx = l.map(p => ({ ...p, T: words(p.t), K: words(p.k || ''), D: words(p.d) })); find(); }).catch(() => { loading = null; });
+  const has = (list, w) => list.includes(w) ? 1 : w.length > 2 && list.some(x => x.startsWith(w)) ? .7 : 0;
+  const find = () => {
+    const all = words(q.value), key = all.filter(w => w.length > 1 && !filler.has(w)), w = key.length ? key : all.filter(x => x.length > 2), on = q.value.trim().length > 1 && !!idx;
+    const found = on ? idx.map(p => [w.reduce((n, x) => n + Math.max(has(p.T, x) * 5, has(p.K, x) * 5) + has(p.D, x), 0) - p.b + (p.g === 'Service' ? .5 : 0), p]).filter(x => x[0] > .6).sort((a, b) => b[0] - a[0]).slice(0, 8) : [];
+    hits.replaceChildren(...found.map(([, p]) => { const li = document.createElement('li'), a = document.createElement('a'), s = document.createElement('span'); a.href = new URL('.' + p.u, root); a.textContent = p.t; s.textContent = p.g; a.append(s); li.append(a); return li; }));
+    hits.hidden = !found.length; none.hidden = !on || !!found.length; chips.hidden = on; nav.classList.toggle('searching', on);
+    status.textContent = on ? `${found.length || 'No'} ${found.length === 1 ? 'result' : 'results'}` : '';
+  };
+  q.addEventListener('focus', loadIndex);
+  q.addEventListener('input', find);
+  $('.ask').addEventListener('submit', e => { e.preventDefault(); const a = $('a', hits); if (a) location.href = a.href; });
+  $('#p-ask').addEventListener('keydown', e => {
+    const d = { ArrowDown: 1, ArrowUp: -1 }[e.key], l = [q, ...$$(hits.hidden ? '.chips a' : '.hits a', nav)], i = l.indexOf(document.activeElement);
+    if (d && i > -1) { e.preventDefault(); l[(i + d + l.length) % l.length].focus(); }
   });
-  $('form', pal).addEventListener('submit', e => { if (e.submitter && q.value === '') return; const a = $('a', list); if (q.value && a && document.activeElement === q) { e.preventDefault(); location.href = a.href; } });
+
+  // Map of Alabama: point anywhere near a city to pick it. The list beside it holds the real links.
+  const almap = $('.almap'), tip = $('.almap-tip'), dots = $$('circle', almap), cityLink = n => $(`a[data-city="${n}"]`, nav);
+  const home = $('a[data-city][aria-current]', nav)?.dataset.city || 'Huntsville';
+  let city;
+  const pick = n => {
+    const c = dots.find(x => x.dataset.city === n), v = $('svg', almap).viewBox.baseVal;
+    if (!c) return; // a city with no dot in map.json yet
+    if (n !== city) {
+      cityLink(city)?.classList.remove('hot'); city = n;
+      dots.forEach(c => c.classList.toggle('hot', c.dataset.city === n));
+    }
+    tip.textContent = cityLink(n).textContent;
+    tip.style.left = (c.cx.baseVal.value - v.x) / v.width * 100 + '%'; tip.style.top = (c.cy.baseVal.value - v.y) / v.height * 100 + '%';
+  };
+  pick(home);
+  almap.addEventListener('pointermove', e => {
+    const near = dots.map(c => { const r = c.getBoundingClientRect(); return [Math.hypot(r.x + r.width / 2 - e.clientX, r.y + r.height / 2 - e.clientY), c.dataset.city]; }).sort((a, b) => a[0] - b[0])[0][1];
+    pick(near); cityLink(near).classList.add('hot');
+  });
+  almap.addEventListener('pointerleave', () => pick(home));
+  almap.addEventListener('click', () => cityLink(city).click());
+  $$('a[data-city]', nav).forEach(a => {
+    ['pointerenter', 'focus'].forEach(t => a.addEventListener(t, () => pick(a.dataset.city)));
+    ['pointerleave', 'blur'].forEach(t => a.addEventListener(t, () => pick(home)));
+  });
 
   // Tabs (arrow keys supported)
   $$('[data-tabs]').forEach(t => {
