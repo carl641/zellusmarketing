@@ -1,0 +1,107 @@
+{
+ "sub": "Data Intelligence",
+ "name": "Information Quotient",
+ "intro": "How well do you really know what's working in your marketing? If you're like most Alabama business owners, you've got a website, maybe an email list, and a gut feeling about what brings in customers. But gut feelings don't scale. This scorecard helps you measure your data intelligence using free tools you probably already have—Google Analytics, Mailchimp, a simple spreadsheet. No expensive software. No tech team required. Just honest answers and a clear picture of where you stand. It's easier to then make your marketing smarter!",
+ "tags": [
+  "Website",
+  "Analytics",
+  "Email"
+ ],
+ "scale": [
+  {
+   "t": "Basic",
+   "n": "1",
+   "p": "Little to no tracking; guessing based on gut feel."
+  },
+  {
+   "t": "Developing",
+   "n": "2",
+   "p": "Basic setup in place, but data is siloed and rarely reviewed."
+  },
+  {
+   "t": "Established",
+   "n": "3",
+   "p": "Regular tracking and monthly reviews; some basic insights."
+  },
+  {
+   "t": "Advanced",
+   "n": "4",
+   "p": "Data connected across channels; used for optimizations."
+  },
+  {
+   "t": "Optimized",
+   "n": "5",
+   "p": "Data drives most decisions; automated reporting and clear ROI."
+  }
+ ],
+ "areas": [
+  {
+   "t": "Website Tracking Setup",
+   "q": "Do you have GA4 installed? Are events set up for key actions (e.g., form submits, purchases)?",
+   "n": "Free: Use GA4 setup checklist."
+  },
+  {
+   "t": "Data Coverage",
+   "q": "What % of customer touchpoints are tracked (website, email sign-ups, forms, basic ads)?",
+   "n": "Aim for 70%+ coverage of main paths."
+  },
+  {
+   "t": "Regular Review",
+   "q": "How often do you check analytics reports (weekly/monthly)? Do you spot trends?",
+   "n": "Start with monthly 30-min review."
+  },
+  {
+   "t": "Email List & Metrics",
+   "q": "Do you have an email list? Track opens/clicks? Aim for benchmarks: ~40-45% open rate, ~2-3% CTR.",
+   "n": "Use free Mailchimp; clean list regularly."
+  },
+  {
+   "t": "Lead/Form Capture",
+   "q": "Are forms connected to analytics/email? Do you know conversion rates (e.g., visitors to leads)?",
+   "n": "Target 2-5% site conversion for SMBs."
+  },
+  {
+   "t": "Channel Integration",
+   "q": "Can you see how channels connect (e.g., email drives site traffic)? Use UTM tags?",
+   "n": "Free: Add UTMs to all links."
+  },
+  {
+   "t": "Basic Insights & Actions",
+   "q": "Do you use data to make changes (e.g., fix high-bounce pages, segment emails)?",
+   "n": "Track one data-driven win per month."
+  },
+  {
+   "t": "ROI Measurement",
+   "q": "Can you tie data to outcomes (e.g., leads from site/email to sales)? Basic CLV estimate?",
+   "n": "Spreadsheet: Leads × Close Rate × Avg Sale."
+  },
+  {
+   "t": "Data Quality",
+   "q": "Is data accurate (no spam, duplicates)? Is your list growing healthily?",
+   "n": "Monthly cleanup routine."
+  },
+  {
+   "t": "Tool Usage",
+   "q": "Using free/practical tools effectively (GA4, Google Looker Studio for simple dashboards)?",
+   "n": "Free dashboard templates available."
+  }
+ ],
+ "guide": [
+  {
+   "t": "Low (Getting Started)",
+   "n": "1–2",
+   "p": "Focus on the basics—set up GA4 and start an email list. Quick wins will boost your score fast. Don't try to do everything at once."
+  },
+  {
+   "t": "Moderate (Solid Foundation)",
+   "n": "3",
+   "p": "You've got the foundation in place. Prioritize regular reviews and start connecting your data points across channels."
+  },
+  {
+   "t": "High (Data-Driven)",
+   "n": "4+",
+   "p": "You're already data-driven. Focus on refinement—personalization, automation, and deeper ROI tracking."
+  }
+ ],
+ "al": "Whether you're in tourism in Gulf Shores or tech in Huntsville, prioritize local traffic sources and seasonal trends in your reviews. This scorecard is actionable and scalable—start simple, review quarterly, and watch your marketing get smarter without overwhelming complexity."
+}

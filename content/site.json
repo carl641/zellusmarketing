@@ -1,0 +1,40 @@
+{
+  "name": "Zellus Marketing",
+  "url": "https://www.zellusmarketing.com",
+  "phone": "256-777-8848",
+  "phoneHref": "tel:+12567778848",
+  "email": "craig@zellusmarketing.com",
+  "gtag": "GT-KD7DBXW",
+  "hubspot": { "portal": "44523130", "region": "na1", "form": "648fc9e4-176f-4e68-8162-2a8220865d23" },
+  "social": [
+    ["facebook-logo", "Facebook", "https://www.facebook.com/zellusmarketing/"],
+    ["linkedin-logo", "LinkedIn", "https://www.linkedin.com/company/zellus/"],
+    ["x-logo", "X", "https://x.com/zellusmarketing"],
+    ["youtube-logo", "YouTube", "https://www.youtube.com/channel/UC7pH1zJ-QqK2rTqW1YdM33w"]
+  ],
+  "services": [
+    ["Build", [["Website Design", "/huntsville-web-design/", "Fast, modern, conversion-ready"], ["Graphic Design", "/graphic-design/", "Brand assets that fit"], ["Video Marketing", "/video/", "Stories that convert"]]],
+    ["Be found", [["Search Engine Optimization", "/huntsville-seo-agency/", "Rank for what matters"], ["Google Business Profile SEO", "/local-seo/", "Win in the local map pack"], ["A.I. Search Visibility", "/huntsville-ai-marketing/", "Get cited by ChatGPT & Gemini"]]],
+    ["Reach", [["Online Advertising", "/online-advertising/", "Targeted paid campaigns"], ["Hulu Advertising", "/hulu-advertising/", "Streaming TV reach"], ["Social Media Marketing", "/social-team/", "Engage and grow"]]],
+    ["Plan", [["Strategic Marketing Planning", "/strategic-marketing-planning/", "A roadmap, not guesswork"], ["What is Digital Marketing?", "/what-is-digital-marketing/", "Start with the basics"], ["All Services", "/services/", "The full lineup"]]]
+  ],
+  "locations": [
+    ["North Alabama", [["Huntsville", "/huntsville-marketing-agency/"], ["Madison", "/madison-digital-marketing-agency/"], ["Decatur", "/decatur-digital-marketing-agency/"], ["Athens", "/athens-digital-marketing-agency/"], ["Florence", "/florence-digital-marketing-agency/"], ["Scottsboro", "/scottsboro-digital-marketing-agency/"], ["Guntersville", "/guntersville-digital-marketing-agency/"], ["Albertville", "/albertville-digital-marketing-agency/"]]],
+    ["Central Alabama", [["Birmingham", "/birmingham-marketing-agency/"], ["Hoover", "/hoover-digital-marketing-agency/"], ["Cullman", "/cullman-digital-marketing-agency/"], ["Gadsden", "/gadsden-digital-marketing-agency/"], ["Jasper", "/jasper-digital-marketing-agency/"], ["Tuscaloosa", "/tuscaloosa-digital-marketing-agency/"], ["Auburn", "/auburn-digital-marketing-agency/"], ["Montgomery", "/montgomery-digital-marketing-agency/"]]],
+    ["South Alabama", [["Mobile", "/mobile-digital-marketing-agency/"], ["Gulf Shores", "/gulf-shores-digital-marketing-agency/"], ["Foley", "/foley-digital-marketing-agency/"], ["Dothan", "/dothan-digital-marketing-agency/"]]]
+  ],
+  "redirects": {
+    "/seo/": "/huntsville-seo-agency/",
+    "/huntsville-seo/": "/huntsville-seo-agency/",
+    "/marketing-agency-birmingham-al/": "/birmingham-marketing-agency/",
+    "/web-design/": "/huntsville-web-design/",
+    "/website-design/": "/huntsville-web-design/",
+    "/huntsville-digital-marketing-agency/": "/huntsville-marketing-agency/",
+    "/email-marketing/": "/email-marketing-2/",
+    "/ai-seo-alabama/": "/ai-optimization/",
+    "/the-4-iqs-of-smarter-marketing/information-quotient-data-intelligence/": "/information-quotient-data-intelligence/",
+    "/the-4-iqs-of-smarter-marketing/intent-quotient-search-intelligence/": "/intent-quotient-search-intelligence/",
+    "/the-4-iqs-of-smarter-marketing/influence-quotient-social-intelligence/": "/influence-quotient-social-intelligence/",
+    "/the-4-iqs-of-smarter-marketing/identity-quotient-cultural-intelligence/": "/identity-quotient-cultural-intelligence/"
+  }
+}

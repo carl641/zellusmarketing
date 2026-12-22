@@ -1,0 +1,107 @@
+{
+ "sub": "Cultural Intelligence",
+ "name": "Identity Quotient",
+ "intro": "Do people know who you are—and why they should choose you over everyone else? Your Identity Quotient measures how clearly your brand communicates what you stand for and how well you \"fit\" in your community. In Alabama, this is the difference between feeling like a local staple people trust and recommend, or just another business they scroll past. You don't need an expensive agency—just consistency, a clear story, and the willingness to show up as yourself.",
+ "tags": [
+  "PR",
+  "Branding",
+  "Partnerships"
+ ],
+ "scale": [
+  {
+   "t": "Basic",
+   "n": "1",
+   "p": "Identity is unclear; visuals and message change constantly."
+  },
+  {
+   "t": "Developing",
+   "n": "2",
+   "p": "Some consistency, but it's piecemeal and not intentional."
+  },
+  {
+   "t": "Established",
+   "n": "3",
+   "p": "Clear brand basics; consistent enough that customers recognize you."
+  },
+  {
+   "t": "Advanced",
+   "n": "4",
+   "p": "Strong local fit; brand is distinctive; team executes consistently."
+  },
+  {
+   "t": "Optimized",
+   "n": "5",
+   "p": "Identity is a growth asset; community advocates; measurable impact."
+  }
+ ],
+ "areas": [
+  {
+   "t": "Brand Story & Values",
+   "q": "Can you explain your \"why\" in 1–2 sentences? Do customers repeat it back?",
+   "n": "Write a \"Who we are / Who we serve / Why us\" paragraph."
+  },
+  {
+   "t": "Clear Positioning",
+   "q": "Do you know what you're known for (and what you're not)?",
+   "n": "Pick 1 primary niche + 2–3 proof points."
+  },
+  {
+   "t": "Visual Consistency",
+   "q": "Are logo, colors, fonts, and photo style consistent across web/social/signage?",
+   "n": "Create a 1-page brand sheet + Canva templates."
+  },
+  {
+   "t": "Brand Voice & Tone",
+   "q": "Do captions, website copy, emails, and replies sound like the same \"person\"?",
+   "n": "Define 3 voice traits (e.g., friendly, direct, warm)."
+  },
+  {
+   "t": "Local Relevance",
+   "q": "Do you naturally reference local seasons, places, events, and customer realities without forcing it?",
+   "n": "Build a local content list: landmarks, events, seasons."
+  },
+  {
+   "t": "Cultural Sensitivity & Inclusion",
+   "q": "Do your visuals/language welcome the real community you serve? Any unintentional \"off\" messaging?",
+   "n": "\"Outside eyes\" review: 5 customers, 5 minutes each."
+  },
+  {
+   "t": "Customer Experience Match",
+   "q": "Does the in-person/phone experience match your online vibe (professional, warm, premium)?",
+   "n": "Write a short service standard for your team."
+  },
+  {
+   "t": "Community Credibility",
+   "q": "Are you visibly connected (partnerships, local groups, sponsorships, events, chambers)?",
+   "n": "Choose 1 community tie-in per quarter + document it."
+  },
+  {
+   "t": "Proof & Trust Signals",
+   "q": "Do you show reviews, testimonials, before/after, case results, and credentials consistently?",
+   "n": "Add a \"Proof\" section to homepage + ask for reviews."
+  },
+  {
+   "t": "Internal Alignment",
+   "q": "Can your team describe the brand the same way? Do they know what \"on-brand\" looks like?",
+   "n": "20-minute monthly \"brand huddle\" + 3 do's / 3 don'ts."
+  }
+ ],
+ "guide": [
+  {
+   "t": "Low (Identity Not Landing)",
+   "n": "1–2",
+   "p": "Start with your brand story, consistent visuals, and one clear positioning statement. Fast wins come from cleaning up profiles and making your message recognizable."
+  },
+  {
+   "t": "Moderate (Foundation in Place)",
+   "n": "3",
+   "p": "You've got a foundation. Tighten consistency and add more local relevance and proof so customers feel confident choosing you over competitors."
+  },
+  {
+   "t": "High (Brand is Working)",
+   "n": "4+",
+   "p": "Your brand is an asset. Focus on scaling what's distinctive—community partnerships, sharper storytelling, and tracking how identity drives leads."
+  }
+ ],
+ "al": "In Alabama, \"identity\" spreads the same way reputation does: people share, tag, and recommend what feels real. When your brand reflects the local culture—and your actual customer experience backs it up—you stop competing on price and start competing on belonging and trust. Whether you're serving Huntsville transplants, Auburn game-day crowds, or Gulf Shores tourists, a strong identity makes you the obvious choice."
+}

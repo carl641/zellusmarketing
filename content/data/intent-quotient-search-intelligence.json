@@ -1,0 +1,107 @@
+{
+ "sub": "Search Intelligence",
+ "name": "Intent Quotient",
+ "intro": "When someone in Huntsville searches \"plumber near me\" or a tourist Googles \"beach rentals Gulf Shores\"—do they find you? Or your competitor? Your Intent Quotient measures how visible you are at the exact moment people are ready to buy. This isn't about being everywhere. It's about being there when it matters most—and you can build this with free tools like Google Business Profile and Search Console.",
+ "tags": [
+  "SEO",
+  "Search Ads",
+  "Video"
+ ],
+ "scale": [
+  {
+   "t": "Basic",
+   "n": "1",
+   "p": "Rarely appear in searches; relying on word-of-mouth or drive-by traffic."
+  },
+  {
+   "t": "Developing",
+   "n": "2",
+   "p": "Listed somewhere, but not optimized; occasional visibility."
+  },
+  {
+   "t": "Established",
+   "n": "3",
+   "p": "Regularly show up for some key searches; basic optimization done."
+  },
+  {
+   "t": "Advanced",
+   "n": "4",
+   "p": "Strong visibility for most target keywords; tracking and improving."
+  },
+  {
+   "t": "Optimized",
+   "n": "5",
+   "p": "Dominating relevant local searches; data-driven ongoing refinement."
+  }
+ ],
+ "areas": [
+  {
+   "t": "Google Business Profile",
+   "q": "Is your GBP claimed, fully filled out (photos, services, posts, hours)? Do you respond to reviews?",
+   "n": "Free and huge for local \"near me\" searches."
+  },
+  {
+   "t": "Local Keyword Visibility",
+   "q": "Do you rank in the top 10 (ideally top 3) for your main local keywords (e.g., \"Huntsville roofing contractor\")?",
+   "n": "Check via incognito search or Search Console."
+  },
+  {
+   "t": "Website SEO Basics",
+   "q": "Are title tags, meta descriptions, and headings optimized with target keywords? Mobile-friendly? Fast loading?",
+   "n": "Free: Google PageSpeed & Mobile-Friendly Test."
+  },
+  {
+   "t": "Search Console Setup",
+   "q": "Is Google Search Console connected? Do you monitor impressions, clicks, and click-through rate (CTR)?",
+   "n": "Free; shows exactly which queries find you."
+  },
+  {
+   "t": "Content for Search",
+   "q": "Do you have location/service pages optimized for target keywords? Regular blog posts answering customer questions?",
+   "n": "5-10 well-optimized pages move the needle."
+  },
+  {
+   "t": "Reviews & Citations",
+   "q": "Do you have consistent NAP (Name, Address, Phone) across directories? 10+ recent reviews?",
+   "n": "Ask happy customers; respond to all reviews."
+  },
+  {
+   "t": "Paid Search (Google Ads)",
+   "q": "Running any local search ads? Using location targeting and negative keywords? Tracking conversions?",
+   "n": "Start small ($100-300/mo) if organic is slow."
+  },
+  {
+   "t": "Performance Tracking",
+   "q": "Do you track search impressions → clicks → leads? Know your average CTR and position?",
+   "n": "Use Search Console reports monthly."
+  },
+  {
+   "t": "Video Search Presence",
+   "q": "Do you have YouTube videos or video content ranking for relevant searches (e.g., \"how to\" videos)?",
+   "n": "Short smartphone videos work great for local."
+  },
+  {
+   "t": "Ongoing Optimization",
+   "q": "Do you review search data monthly and make improvements (new content, fix technical issues)?",
+   "n": "Set a 30-minute monthly calendar reminder."
+  }
+ ],
+ "guide": [
+  {
+   "t": "Low (Getting Started)",
+   "n": "1–2",
+   "p": "Start with Google Business Profile and basic on-page SEO—these are the biggest quick wins for local visibility. Claim your listings first."
+  },
+  {
+   "t": "Moderate (Solid Presence)",
+   "n": "3",
+   "p": "You've got a solid local presence. Focus on content and reviews to climb rankings and stand out from competitors."
+  },
+  {
+   "t": "High (Capturing Intent)",
+   "n": "4+",
+   "p": "You're capturing most intent traffic. Refine with paid ads or video content to extend your reach even further."
+  }
+ ],
+ "al": "For most Alabama organizations, getting to a 3–4 on this scorecard can dramatically increase phone calls and walk-ins from people who are ready to buy right now. Whether you're a contractor in Birmingham or a restaurant in Orange Beach, showing up when people search is the difference between growth and guesswork."
+}
