@@ -152,18 +152,117 @@
     ['pointerleave', 'blur'].forEach(t => a.addEventListener(t, () => pick(home)));
   });
 
-  // Tabs (arrow keys supported)
-  $$('[data-tabs]').forEach(t => {
-    const tabs = $$('[role=tab]', t);
-    const pick = (b, f) => { tabs.forEach(x => { const on = x === b; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !on; }); if (f) b.focus(); };
+  // Tabs (arrow keys supported). A set's `steer`, when it has one, decides what choosing a tab does: the stacked panels on the home page scroll to it.
+  const tabsets = new Map($$('[data-tabs]').map(t => {
+    const tabs = $$('[role=tab]', t), panels = tabs.map(x => document.getElementById(x.getAttribute('aria-controls'))), set = { tabs, panels, steer: null };
+    set.show = i => tabs.forEach((x, j) => { const on = j === i; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; panels[j].hidden = panels[j].inert = !on; });
+    const pick = (i, f) => { (set.steer || set.show)(i); if (f) tabs[i].focus(); };
     tabs.forEach((b, i) => {
-      b.addEventListener('click', () => pick(b));
-      b.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); pick(tabs[(i + d + tabs.length) % tabs.length], true); } });
+      b.addEventListener('click', () => pick(i));
+      b.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); pick((i + d + tabs.length) % tabs.length, true); } });
     });
-  });
+    return [t, set];
+  }));
 
   // Before/after map
   $$('.mapcmp-stage').forEach(s => $('input', s).addEventListener('input', e => s.style.setProperty('--p', e.target.value + '%')));
+
+  // Home page: four things that follow the scroll and the pointer. Each mover measures, then hands back what to change, so a frame
+  // reads the whole page before it writes to any of it. A mover still easing toward its place asks for another frame.
+  if (document.body.classList.contains('p-home') && !calm) {
+    const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = t => t * t * (3 - 2 * t), box = e => e.getBoundingClientRect();
+    const movers = []; let raf = 0, ptr = null;
+    const frame = () => { raf = 0; if (movers.map(read => read()).map(write => write && write()).some(Boolean)) kick(); };
+    const kick = () => { raf ||= requestAnimationFrame(frame); };
+
+    // The before/after map plays itself: the divider crosses from nearly all "before" to nearly all "after" as the map climbs the screen.
+    // Moving the slider by hand stops that for the rest of the visit.
+    $$('.mapcmp-stage').forEach(s => {
+      const inp = $('input', s); let auto = true, p = null;
+      inp.addEventListener('input', () => { auto = false; });
+      movers.push(() => {
+        if (!auto) return;
+        const r = box(s), to = 94 - 88 * clamp((innerHeight * .85 - r.top - r.height / 2) / (innerHeight * .45));
+        return () => {
+          if (p === to) return;
+          p = p === null || Math.abs(to - p) < .05 ? to : p + (to - p) * .16;
+          inp.value = Math.round(p); s.style.setProperty('--p', p.toFixed(2) + '%');
+          return p !== to;
+        };
+      });
+    });
+
+    // The slanted edges swing. Each is drawn as in the logo while it is low on the screen and tips the other way as it climbs, turning
+    // about its middle (--kt for a top edge, --kb for a bottom one). An edge that cannot make the whole climb, like the hero's, which
+    // starts part-way up, or the footer's, which stops short of the top, swings over the distance it has.
+    const edges = [['.hero', '--kb', 1], ['.iqs', '--kt', 0], ['.iqs', '--kb', 1], ['.foot', '--kt', 0]].map(([s, name, low]) => ({ el: $(s), name, low, k: 0 }));
+    movers.push(() => {
+      const vh = innerHeight, max = document.documentElement.scrollHeight - vh;
+      const ks = edges.map(e => {
+        const r = box(e.el), y = e.low ? r.bottom : r.top, doc = y + scrollY, from = Math.min(vh * .85, doc), to = Math.max(vh * .15, doc - max);
+        return from - to > 120 ? ease(clamp((from - y) / (from - to))) : 0;
+      });
+      return () => edges.forEach((e, i) => { if (ks[i] !== e.k) e.el.style.setProperty(e.name, (e.k = ks[i]).toFixed(3)); });
+    });
+
+    // 6 Types of Visibility, on a screen wide and tall enough for it: the section holds still while the page scrolls on, and the six
+    // panels stack up, each sliding over the last and leaving its top edge showing. Choosing a tab scrolls to its panel.
+    const vis = $('.vis'), deck = $('[data-tabs]', vis), set = tabsets.get(deck), wrap = $('.wrap', vis), desk = matchMedia('(min-width:901px)'), last = set.tabs.length - 1;
+    let on = false, run = 0, pad = 0, g = null, drawn = null, at = 0;
+    set.panels.forEach((p, i) => p.style.setProperty('--n', i));
+    const lay = () => {
+      deck.classList.add('stack');                                             // measured as stacked: the stepped panels make the box a little taller
+      const top = Math.min(150, innerHeight - wrap.offsetHeight - 24);         // under the header if it all fits, otherwise with its foot just inside the screen
+      on = desk.matches && top + box(deck).top - box(wrap).top >= 140;         // and only if that leaves the tabs clear of the header
+      run = last * clamp(innerHeight * .34, 220, 340); pad = parseFloat(getComputedStyle(vis).paddingTop);
+      deck.classList.toggle('stack', on); vis.classList.toggle('pin', on);
+      vis.style.setProperty('--top', top + 'px'); vis.style.setProperty('--run', run + 'px');
+      set.steer = on ? i => scrollTo({ top: box(vis).top + scrollY + pad - top + run * i / last }) : null;
+      if (on) set.show(at);
+      else { set.panels.forEach(p => { p.style.removeProperty('--s'); p.style.removeProperty('--c'); }); set.tabs.forEach(t => t.classList.remove('done')); }
+      g = drawn = null; kick();
+    };
+    movers.push(() => {
+      if (!on) return;
+      const f = clamp((box(wrap).top - box(vis).top - pad) / run) * last;      // how many panels the page has scrolled past, 0 to 5
+      return () => {
+        g = g === null || Math.abs(f - g) < .002 ? f : g + (f - g) * .2;
+        if (g !== drawn) {
+          drawn = g;
+          // A panel waits, slides in over the middle of its stretch of scrolling, then rests, so the page can stop on any one of them.
+          const s = set.panels.map((_, i) => i ? ease(clamp((g - i + .85) / .7)) : 1), front = s.filter(v => v >= .5).length - 1;
+          set.panels.forEach((p, i) => { p.style.setProperty('--s', s[i].toFixed(4)); p.style.setProperty('--c', (s[i + 1] || 0).toFixed(3)); });
+          if (front !== at) { set.show(at = front); set.tabs.forEach((t, i) => t.classList.toggle('done', i < at)); }
+        }
+        return g !== f;
+      };
+    });
+
+    // The pointer is the light: every hard shadow falls away from it, and a lifted button leans toward it (--lx and --ly in the CSS).
+    // The light sits a little up and left of the pointer's tip, so whatever is pointed at keeps the shadow it was drawn with.
+    const casts = $$('.ico,.btn,.why-photo img'); let lit = false;
+    movers.push(() => {
+      if (!ptr && !lit) return;
+      const v = ptr && casts.map(el => {
+        const r = box(el); if (!r.width || r.bottom < -80 || r.top > innerHeight + 80) return;
+        const x = r.left + r.width / 2 - ptr[0] + 36, y = r.top + r.height / 2 - ptr[1] + 36, d = Math.hypot(x, y) || 1, m = Math.SQRT2 * Math.min(1, d / 48) / d;
+        return [x * m, y * m];
+      });
+      return () => {
+        lit = !!v;
+        casts.forEach((el, i) => {
+          if (!v) { el.style.removeProperty('--lx'); el.style.removeProperty('--ly'); }
+          else if (v[i]) { el.style.setProperty('--lx', v[i][0].toFixed(3)); el.style.setProperty('--ly', v[i][1].toFixed(3)); }
+        });
+      };
+    });
+    addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { ptr = [e.clientX, e.clientY]; kick(); } });
+    document.documentElement.addEventListener('pointerleave', () => { ptr = null; kick(); });
+
+    addEventListener('scroll', kick, { passive: true });
+    addEventListener('resize', lay); document.fonts?.ready.then(lay);
+    lay();
+  }
 
   // Reviews
   $$('.reviews').forEach(r => { const t = $('.reviews-track', r); $$('button', r).forEach(b => b.addEventListener('click', () => t.scrollBy({ left: b.dataset.dir * (t.firstElementChild.offsetWidth + 16), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }))); });
