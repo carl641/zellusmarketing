@@ -36,14 +36,22 @@
   const grow = (part, s, x = 0, y = 0) => each(part, p => [x + (p[0] - x) * s, y + (p[1] - y) * s, p[2]]);
   const spin = (part, a, x = 0, y = 0) => { const c = Math.cos(a), s = Math.sin(a); return each(part, p => [x + (p[0] - x) * c - (p[1] - y) * s, y + (p[0] - x) * s + (p[1] - y) * c, p[2]]); };
   const lay = part => each(part, p => [p[0], p[2], -p[1]]);                 // lie flat: the drawing becomes the ground, z becomes height
+  const turn = (part, a, b) => { const c = Math.cos(a), s = Math.sin(a), d = Math.cos(b), e = Math.sin(b); return each(part, p => { const z = p[2] * c - p[0] * s; return [p[0] * c + p[2] * s, p[1] * d - z * e, p[1] * e + z * d]; }); };   // lean over: a turns it about the upright, b tips it down
+  const cone = (p, z, tip, c) => ccw(p).map((a, i, l) => ({ p: [[a[0], a[1], z], tip, [...l[(i + 1) % l.length], z]], c }));   // an outline at z drawn in to a point below it
   const set = (part, o) => Object.assign(part, o);
 
   const heart = (x, y, s) => Array.from({ length: 26 }, (_, i) => { const t = i / 26 * TAU; return [x + s * Math.sin(t) ** 3, y + s * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16]; });
-  const one = (x, y, s) => [[.4, -1], [.4, 1], [-.1, 1], [-.8, .45], [-.52, .1], [-.3, .28], [-.3, -1]].map(p => [x + p[0] * s, y + p[1] * s]);
+  const put = (p, x, y, s = 1) => p.map(a => [x + a[0] * s, y + a[1] * s]);
+  const one = (x, y, s) => put([[.4, -1], [.4, 1], [-.1, 1], [-.8, .45], [-.52, .1], [-.3, .28], [-.3, -1]], x, y, s);
+  const tick = (x, y, s) => put([[-1, -.05], [-.32, -.72], [1, .62], [.72, .9], [-.32, -.14], [-.72, .23]], x, y, s);
+  // A four-point sparkle: each side curves in toward the middle.
+  const star = (x, y, r, n = 6) => Array.from({ length: n * 4 }, (_, i) => { const u = i % n / n, a = (1 - u) ** 2 + .3 * u * (1 - u), b = u * u + .3 * u * (1 - u); return put([[[a, b], [-b, a], [-a, -b], [b, -a]][i / n | 0]], x, y, r)[0]; });
+  const LETTER = [[-.78, -1], [-.18, 1], [.18, 1], [.78, -1], [.42, -1], [.3, -.55], [-.3, -.55], [-.42, -1]], COUNTER = [[-.2, -.22], [0, .5], [.2, -.22]];   // a capital A and the opening in it
+  const NIB = [[0, 0], [.75, 1.1], [1.55, 2.4], [1.95, 3.6], [1.7, 4.9], [1.25, 5.7], [1.25, 6.9], [-1.25, 6.9], [-1.25, 5.7], [-1.7, 4.9], [-1.95, 3.6], [-1.55, 2.4], [-.75, 1.1]];
   const arc = (x, y, r0, r1, a0, a1, n = 9) => [...Array.from({ length: n + 1 }, (_, i) => { const a = mix(a0, a1, i / n); return [x + r1 * Math.cos(a), y + r1 * Math.sin(a)]; }), ...Array.from({ length: n + 1 }, (_, i) => { const a = mix(a1, a0, i / n); return [x + r0 * Math.cos(a), y + r0 * Math.sin(a)]; })];
   const lines = (part, z, c, rows) => rows.forEach(([x, y, w, h = .45]) => part.push(flat(rect(x, y, w, h), z, c)));
 
-  /* ---------- the six models ---------- */
+  /* ---------- the models ---------- */
   // Each takes h (0 at rest, 1 when active) and t (seconds since it became active) and returns its parts.
   // span is the width and height a model needs in its own units, and mid is how far down the tile its centre sits.
   // Both are measured from every pose the model can reach, so nothing is cut off as it turns.
@@ -116,6 +124,52 @@
       return [lay(land), ...dots, lv(move(pin, 0, 5.9 + hop, 0), 1)];
     } },
 
+    // An AI answer to a question. Active, the answer is written out again and the source it quotes comes forward.
+    ai: { ry: -.46, rx: .15, span: [27.2, 24.3], mid: .52, floor: [9.6, 10], make(h, t) {
+      const on = clamp(h * 1.6, 0, 1), up = h * 1.5, typed = i => mix(1, ease(clamp((t - .3 - i * .16) / .3, 0, 1)), on);
+      const az = -1.8 - up * .5, ask = solid([[.6, 5.2], [9.4, 5.2], [11.4, 3.3], [11.4, 9.6], [.6, 9.6]], az - .8, az, K, K2);
+      lines(ask, az, W, [[1.8, 8, 7.2, .6], [1.8, 6.9, 4.6, .5]]);
+      const say = solid([[-9, -6.4], [-7.2, -6.4], [-7.6, -8.9], [-4.4, -6.4], [9.8, -6.4], [9.8, 6.4], [-9, 6.4]], -.5, .5, W, K);
+      [[-2.6, 4.2, 10.6, .7, K], [-2.6, 3, 7.4, .5, LN], [-7.4, 1.2, 15.6, .5, LN], [-7.4, 0, 12.2, .5, LN]].forEach(([x, y, w, hh, c], i) => lines(say, .5, c, [[x, y, w * typed(i), hh]]));
+      // the quoted source, and a plainer one beside it
+      const cz = 1.2 + h * 2.3, src = solid(rect(-7.4, -5.2, 10.4, 3.9), .5, cz, O, OD);
+      [-6.2, -4.7].forEach(x => src.push(flat(ngon(x, -2.6, .55, 10), cz, W), flat([[x + .55, -2.5], [x + .55, -3], [x - .3, -3.9], [x + .05, -3.05]], cz, W)));
+      lines(src, cz, K, [[-3.3, -2.9, 5.4, .75]]); lines(src, cz, W, [[-3.3, -4.2, 3.8, .5]]);
+      const oz = .9 + h * .25, other = solid(rect(3.8, -5.2, 4.9, 3.9), .5, oz, M, LN);
+      other.push(flat(rect(4.5, -3.2, 1.3, 1.3), oz, LN)); lines(other, oz, K2, [[6.3, -2.8, 1.7, .5]]); lines(other, oz, LN, [[4.5, -4.4, 3.5, .45]]);
+      const pop = mix(1, ease(clamp((t - 1.05) / .18, 0, 1)) * (1 + .3 * Math.sin(clamp((t - 1.05) / .4, 0, 1) * Math.PI)), on);
+      const seal = solid(ngon(3, -1.3, 1.45, 18), cz, cz + .6, G, GD); seal.push(flat(tick(3, -1.35, .82), cz + .6, W));
+      // the sparkle that stands for the assistant, and two smaller ones
+      const bz = 1.5 + up, big = spin(grow(solid(star(-7.2, 6.6, 3.6), bz, bz + 1, O, OD), 1 + .1 * Math.sin(t * 5) * h, -7.2, 6.6), ease(clamp(t / .9, 0, 1)) * TAU / 4 * on, -7.2, 6.6);
+      const small = [[-2.9, 9.3, 1.2, G, GD, 1], [-10.9, 1.5, .85, K, K2, 3]].map(([x, y, r, c, c2, ph]) => lv(solid(star(x, y, r * (1 + .3 * Math.sin(t * 6 + ph) * h)), 1 + up * .6, 1.5 + up * .6, c, c2), 3));
+      return [lv(ask, -1), say, lv(other, 1), lv(src, 1), pop > .05 && lv(grow(seal, pop, 3, -1.3), 2), lv(big, 3), ...small].filter(Boolean);
+    } },
+
+    // A target with a dart in the bullseye. Active, a second dart flies in from outside the picture and lands beside it,
+    // the rings jump forward and the money comes out.
+    ads: { ry: -.46, rx: .15, span: [28.5, 24.1], mid: .49, floor: [8.8, 10.7], make(h, t) {
+      const hit = .32, on = h * clamp((t - hit) / .14, 0, 1), jolt = t > hit ? h * Math.exp((hit - t) * 5) * Math.sin((t - hit) * 26) : 0;
+      const step = .32 + on * .5 + jolt * .3, top = .5 + 5 * step;
+      const board = solid(ngon(0, 0, 9.6, 40), -.7, .5, K, K2);
+      const rings = [0, 1, 2, 3, 4].map(i => lv(solid(ngon(0, 0, 9 - i * 1.85, 40 - i * 6), .5 + i * step, .5 + (i + 1) * step, i % 2 ? W : i < 4 ? O : blend(O, G, on), i % 2 ? LN : i < 4 ? OD : blend(OD, GD, on)), i + 1));
+      // A dart is built point down, then leaned over and set with its point at x, y on the bullseye, or `back` along its own line from there.
+      const dart = (x, y, a, b, s, back, body, wing) => {
+        const fin = () => each(solid([[0, 6.1], [1.5, 7.5], [1.5, 9.5], [0, 8.8], [-1.5, 9.5], [-1.5, 7.5]], -.09, .09, wing), p => [p[0], -p[2], p[1]]);
+        return [cone(ngon(0, 0, .3, 6), 1.3, [0, 0, 0], LN), solid(ngon(0, 0, .5, 8), 1.3, 4.3, K2, body), solid(ngon(0, 0, .26, 6), 4.3, 6.3, K2, K), fin(), spin(fin(), TAU / 4)]
+          .map(part => lv(move(turn(each(part, p => [p[0] * s, p[1] * s, p[2] * s + back]), a, b), x, y, top), 6));
+      };
+      const u = clamp((t - .06) / (hit - .06), 0, 1), show = clamp(h * 4, 0, 1);
+      const coins = [0, 1, 2, 3].map(i => {
+        const q = (t - hit) * .55 - i * .25, p = frac(q), s = q < 0 ? 0 : clamp(Math.sin(p * Math.PI) * 2.6, 0, 1) * h * 1.25;   // each grows, flies out and up, then shrinks away
+        if (s < .3) return 0;
+        const a = [.5, 1.9, 1.15, 2.35][i], d = 2.6 + 6 * (1 - (1 - p) ** 2), x = Math.cos(a) * d, y = Math.sin(a) * d, z = top + .8 + p * 2.6, zz = z + s * .4;
+        const c = solid(ngon(x, y, s, 16), z, zz, G, GD);
+        c.push(flat(ngon(x, y, s * .8, 16), zz, GD, ngon(x, y, s * .7, 16)), flat(arc(x, y + .26 * s, .1 * s, .34 * s, .2, 4.4, 8), zz, W), flat(arc(x, y - .26 * s, .1 * s, .34 * s, -2.94, 1.26, 8), zz, W), flat(rect(x - .06 * s, y - .66 * s, .12 * s, 1.32 * s), zz, W));
+        return lv(c, 7);
+      }).filter(Boolean);
+      return [board, ...rings, ...dart(-.25, .1, -.55 + jolt * .05, .35, .9, 0, K, G), ...(show > .05 ? dart(.5, -.35, -.3, .62, .9 * show, 20 * (1 - u) ** 1.2, O, K) : []), ...coins];
+    } },
+
     // A phone with a post on screen. Active, the likes float up out of it.
     social: { ry: -.46, rx: .14, span: [28.5, 24.2], mid: .52, floor: [10.4, 7], make(h, t) {
       const body = solid([[-5.6, -9.2], [5.6, -9.2], [6.4, -8.4], [6.4, 8.4], [5.6, 9.2], [-5.6, 9.2], [-6.4, 8.4], [-6.4, -8.4]], -.6, .6, K, K2);
@@ -164,6 +218,29 @@
         return lv(solid(arc(8.3, 8.4, (1.3 + i * 1.15) * s, (1.9 + i * 1.15) * s, .4, Math.PI - .4, 10), fz, fz + .55, i < 1 + Math.round(h * 2) ? O : LN), 3);
       });
       return [lv(foot, -1), lv(neck, -1), box, lv(more, 1), ...row, lv(feat, 1), ...waves, lv(solid(ngon(8.3, 8.4, .7, 14), fz, fz + .55, O, OD), 3)];
+    } },
+
+    // A letter, a set square and a circle, with the pen that draws them. Active, the layers come apart and the pen goes round the circle again.
+    // The layers at the back sit to the right: a model mostly turns that way, and turning then uncovers them.
+    design: { ry: -.46, rx: .15, span: [27.8, 26.2], mid: .5, floor: [9.4, 10.6], make(h, t) {
+      const far = -1 - h * 1.5, near = 1.9 + h * 1.5, cx = -1.5, cy = .1, r = 4.78, a0 = 2.52;
+      const sq = solid(rect(1.7, -1.7, 9.6, 9.6), far - 1, far, K, K2);
+      sq.push(flat(put(LETTER, 7.3, 3.6, 2.8), far, W, put(COUNTER, 7.3, 3.6, 2.8)));
+      const tri = solid([[-1.7, -9.1], [9.1, -9.1], [3.7, .25]], -.5, .5, G, GD, [[1.5, -7.2], [5.9, -7.2], [3.7, -3.4]]);
+      for (let i = 0; i < 11; i++) tri.push(flat(rect(-.57 + i * .8, -9.1, .16, i % 5 ? .5 : .9), .5, W));
+      // the path round the circle: its line, then an anchor at each quarter as the pen passes (top, right, bottom, left), with handles on the first
+      const done = mix(1, ease(clamp((t - .15) / 1.05, 0, 1)), clamp(h * 8, 0, 1)), a = a0 - done * TAU;
+      const disc = solid(ngon(cx, cy, 5.4, 40), near - 1, near, O, OD);
+      if (done > .01) disc.push(flat(arc(cx, cy, r - .22, r + .22, a, a0, Math.ceil(done * 40)), near, K));
+      [1, 0, -1, -2].forEach(q => {
+        const s = clamp((done - (a0 - q * TAU / 4) / TAU) * 14, 0, 1), x = cx + r * Math.cos(q * TAU / 4), y = cy + r * Math.sin(q * TAU / 4);
+        if (!s) return;
+        if (q > 0) disc.push(flat(rect(x - 3.3 * s, y - .12, 6.6 * s, .24), near, G), flat(ngon(x - 3.3 * s, y, .46, 10), near, G), flat(ngon(x + 3.3 * s, y, .46, 10), near, G));
+        disc.push(flat(rect(x - .62 * s, y - .62 * s, 1.24 * s, 1.24 * s), near, K), flat(rect(x - .38 * s, y - .38 * s, .76 * s, .76 * s), near, W));
+      });
+      const nz = near + 1.3, nib = solid(NIB, near + .5, nz, K, K2);
+      nib.push(flat(rect(-.09, .5, .18, 2.7), nz, W), flat(ngon(0, 3.5, .48, 10), nz, W), flat(rect(-1.25, 5.7, 2.5, .42), nz, O));
+      return [sq, lv(tri, 1), lv(disc, 2), lv(move(spin(nib, .7), cx + r * Math.cos(a), cy + r * Math.sin(a)), 3)];
     } },
   };
 
