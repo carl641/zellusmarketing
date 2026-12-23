@@ -58,7 +58,7 @@ const partial = {
   areas: () => C.locations.map(([r, l]) => `<section class="area"><h2>${r}</h2><ul>${l.map(([n, h]) => `<li><a href="${h}">${n}${icon('arrow-right')}</a></li>`).join('')}</ul></section>`).join(''),
   icon: n => icon(n),
   // A 3D service model, drawn by assets/models.js. The icon shows until the script has drawn it, or if it never does.
-  model: n => `<span class="m3" data-m3="${n}">${icon({ web: 'browser', seo: 'magnifying-glass', map: 'map-pin', social: 'chats-circle', video: 'film-slate', tv: 'monitor-play' }[n])}<canvas aria-hidden="true"></canvas></span>`,
+  model: n => `<span class="m3" data-m3="${n}">${icon({ web: 'browser', seo: 'magnifying-glass', map: 'map-pin', ai: 'sparkle', ads: 'target', social: 'chats-circle', video: 'film-slate', tv: 'monitor-play', design: 'pen-nib' }[n])}<canvas aria-hidden="true"></canvas></span>`,
   mark: () => mark(),
   facts: () => `<ul class="facts"><li>${icon('star')}${C.reviewCount} Google reviews</li><li>${icon('certificate')}Google Partner</li><li>${icon('calendar-check')}Since 2012</li></ul>`,
 };
