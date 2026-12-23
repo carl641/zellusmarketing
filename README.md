@@ -9,13 +9,15 @@ The finished website sits in the root of this repo, so GitHub Pages serves it di
 | To change | Edit |
 |---|---|
 | A page or post | `content/pages/*.html`, `content/posts/*.html` |
-| Phone, email, nav lists, tracking IDs, redirects | `content/site.json` |
-| Reviews, client logos, press, videos, scorecards | `content/data/*.json` |
+| Phone, email, nav lists, tracking IDs, redirects, Google review count | `content/site.json` |
+| Reviews, client logos, case-study list, press, videos, scorecards | `content/data/*.json` |
+| Icons | `content/data/icons.json` holds [Phosphor](https://phosphoricons.com) bold paths; write `{{icon name}}` in a page |
 | Words people type into Ask Zellus, per page | `askWords` in `content/site.json` |
 | Menu map: city dots and Alabama outline | `content/data/map.json` (a new city in `site.json` needs a dot here) |
 | Header, footer, layouts | `build.mjs` |
 | Styles | `assets/styles.css` (city and industry pages also use `landing.css`) |
 | Behaviour | `assets/main.js` |
+| 3D service models on the home page | `assets/models.js`; write `{{model name}}` in a page |
 | Images | add to `images/` |
 
 The page folders in the root (`about-us/`, `contact/` and so on), `index.html`, `404.html`, `search.json`, `sitemap.xml`, `robots.txt` and `_redirects` are generated, so edit `content/`, rebuild and commit the result. In `content/`, write links from the root (`/contact/`); the build makes them relative. Needs Node 21 or newer.

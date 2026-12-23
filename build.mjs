@@ -15,7 +15,7 @@ const icons = data('icons');
 /* ---------- helpers ---------- */
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const text = h => h.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
-const icon = n => `<svg class="i" viewBox="0 0 256 256" aria-hidden="true"><path d="${icons[n]}"/></svg>`;
+const icon = n => { if (!icons[n]) throw new Error(`Unknown icon "${n}"`); return `<svg class="i" viewBox="0 0 256 256" aria-hidden="true"><path d="${icons[n]}"/></svg>`; };
 const clip = (s, n) => s.length <= n ? s : s.slice(0, n).replace(/\s+\S*$/, '') + '…';
 const day = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const load = dir => fs.readdirSync(`${ROOT}/content/${dir}`).filter(f => f.endsWith('.html')).map(f => {
@@ -39,21 +39,28 @@ const btn = (t, h, c = '') => `<a class="btn ${c}" href="${h}">${t}</a>`;
 const partial = {
   form: () => `<div class="hs" data-hubspot><div class="hs-form-frame" data-region="${C.hubspot.region}" data-form-id="${C.hubspot.form}" data-portal-id="${C.hubspot.portal}"></div>
 <p class="hs-wait">Loading the form. If it doesn't appear, call <a href="${C.phoneHref}">${C.phone}</a> or email <a href="mailto:${C.email}">${C.email}</a>.</p></div>`,
-  reviews: () => `<div class="reviews"><div class="reviews-top"><p><strong>131 Google reviews</strong></p><div class="reviews-nav"><button type="button" data-dir="-1" aria-label="Previous reviews">${icon('arrow-left')}</button><button type="button" data-dir="1" aria-label="Next reviews">${icon('arrow-right')}</button></div></div>
+  reviews: () => `<div class="reviews"><div class="reviews-top"><p><strong>${C.reviewCount} Google reviews</strong></p><div class="reviews-nav"><button type="button" data-dir="-1" aria-label="Previous reviews">${icon('arrow-left')}</button><button type="button" data-dir="1" aria-label="Next reviews">${icon('arrow-right')}</button></div></div>
 <ul class="reviews-track" tabindex="0" aria-label="Google reviews">${reviews.map(r => `<li><span class="stars" role="img" aria-label="${r.stars} out of 5 stars">${icon('star').repeat(r.stars)}</span><p>${esc(r.text)}</p><footer>${esc(r.name)} <span>on Google, ${new Date(r.date).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</span></footer></li>`).join('')}</ul></div>`,
-  cases: () => `<ul class="cases">
-<li><a href="/safesplash-huntsville-seo-case-study/"><b>24</b><span class="cases-k">#1 rankings in 8 months</span><div><h3>SafeSplash Swim School</h3><p>Helped a new swim school franchise dominate Huntsville's local search results, achieving 83% of keywords in top 3 positions through strategic off-page SEO.</p></div>${icon('arrow-right')}</a></li>
-<li><a href="/mr-bs-seo-case-study/"><b>36</b><span class="cases-k">#1 rankings in 4 years</span><div><h3>Mr. B's Air Duct Cleaning</h3><p>Transformed a family-owned HVAC cleaning service into the dominant choice across 6 Tennessee markets with 79% of keywords in top 10 positions.</p></div>${icon('arrow-right')}</a></li>
-<li><a href="/mad-security-seo-case-study/"><b>47</b><span class="cases-k">position jump to #1</span><div><h3>MAD Security</h3><p>Propelled a cybersecurity firm from page 5 to #1 for competitive CMMC consulting keywords, establishing national authority in the defense contractor space.</p></div>${icon('arrow-right')}</a></li></ul>`,
+  // Each row's number is also drawn as pips, one per ranking or position. "goal" adds a last green pip for reaching #1.
+  cases: () => `<ul class="cases">${data('cases').map(c => `<li><a href="${c.href}"><b><span class="sr">${c.n}</span><span aria-hidden="true" data-count="${c.n}">${c.n}</span></b><span class="cases-k">${esc(c.k)}</span><div><h3>${esc(c.name)}</h3><p>${esc(c.text)}</p></div><span class="pips" aria-hidden="true">${Array.from({ length: c.n + (c.goal ? 1 : 0) }, (_, i) => `<i style="--i:${i}"${i === c.n ? ' class="goal"' : ''}></i>`).join('')}</span><span class="cases-go">${icon('arrow-right')}</span></a></li>`).join('\n')}</ul>`,
   mapslider: () => `<figure class="mapcmp"><div class="mapcmp-key" aria-hidden="true"><span>Before</span><span>After</span></div><div class="mapcmp-stage" style="--p:50%"><img src="/images/2024-08-copy-of-local-seo.webp" alt="After: the same map grid, nearly every point now ranks in the top 3" width="1080" height="1080"><img class="mapcmp-top" src="/images/2024-08-local-seo-1.webp" alt="Before: Google Maps ranking grid, most points outside the top 3" width="1080" height="1080"><span class="mapcmp-bar" aria-hidden="true"></span><input type="range" min="0" max="100" value="50" aria-label="Compare before and after map rankings"></div>
 <figcaption>One client's Google Business Profile for "car detailing near me." Each dot is their rank when searched from that spot. Drag to compare.</figcaption></figure>`,
   posts: n => postList(posts.slice(0, +n || 5)),
   press: () => `<ul class="press">${data('press').map(p => `<li><a href="${p.href}" target="_blank" rel="noopener"><img src="/images/${p.img}" alt="${esc(p.name)}" loading="lazy" width="${p.w}" height="${p.h}"></a></li>`).join('')}</ul>`,
-  logos: () => `<ul class="logos">${data('logos').map(p => `<li><img src="/images/${p.img}" alt="${esc(p.name)}" loading="lazy" width="${p.w}" height="${p.h}"></li>`).join('')}</ul>`,
+  // {{logos}} is a grid. {{logos roll}} is a strip that rolls by: the list is written twice so the loop has no seam, and the copy is hidden from screen readers.
+  // In the strip each logo gets a height that gives it about the same area as the others, so a wide wordmark and a square badge look the same size.
+  logos: mode => {
+    const size = p => mode === 'roll' ? ` style="height:${Math.min(5.25, Math.max(2.5, Math.sqrt(33.6 * p.h / p.w))).toFixed(2)}em"` : '';
+    const set = copy => data('logos').map(p => `<li${copy ? ' aria-hidden="true"' : ''}><img src="/images/${p.img}" alt="${copy ? '' : esc(p.name)}" loading="lazy" width="${p.w}" height="${p.h}"${size(p)}></li>`).join('');
+    return mode === 'roll' ? `<div class="roll" data-roll><button type="button" class="roll-pause" aria-pressed="false" hidden>${icon('pause')}${icon('play')}<span class="sr">Pause the client logos</span></button><div class="roll-view"><ul class="roll-track">${set()}${set(true)}</ul></div></div>` : `<ul class="logos">${set()}</ul>`;
+  },
   videos: () => `<div class="videos">${data('videos').map(v => `<div class="video"><iframe src="${esc(v.src)}" title="${esc(v.title)}" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen></iframe></div>`).join('')}</div>`,
   areas: () => C.locations.map(([r, l]) => `<section class="area"><h2>${r}</h2><ul>${l.map(([n, h]) => `<li><a href="${h}">${n}${icon('arrow-right')}</a></li>`).join('')}</ul></section>`).join(''),
   icon: n => icon(n),
+  // A 3D service model, drawn by assets/models.js. The icon shows until the script has drawn it, or if it never does.
+  model: n => `<span class="m3" data-m3="${n}">${icon({ web: 'browser', seo: 'magnifying-glass', map: 'map-pin', social: 'chats-circle', video: 'film-slate', tv: 'monitor-play' }[n])}<canvas aria-hidden="true"></canvas></span>`,
   mark: () => mark(),
+  facts: () => `<ul class="facts"><li>${icon('star')}${C.reviewCount} Google reviews</li><li>${icon('certificate')}Google Partner</li><li>${icon('calendar-check')}Since 2012</li></ul>`,
 };
 const expand = h => h.replace(/\{\{(\w+)(?: ([\w-]+))?\}\}/g, (m, k, a) => { if (!partial[k]) throw new Error('Unknown partial ' + m); return partial[k](a); });
 
@@ -83,7 +90,7 @@ const header = (cur, isPost) => {
 <button type="button" class="burger" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i><i></i><i></i></button>
 <nav id="nav" aria-label="Main">
 <div class="panel panel-ask" id="p-ask"><div class="panel-in"><form class="ask" role="search"><label for="q">What do you need help with?</label><div class="ask-box">${icon('magnifying-glass')}<input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="I want to rank #1 on Google…"></div></form>
-<ul class="chips" aria-label="Popular requests"><li><a href="/huntsville-seo-agency/">Rank #1 on Google</a></li><li><a href="/huntsville-ai-marketing/">Show up in ChatGPT</a></li><li><a href="/huntsville-web-design/">Get a new website</a></li><li><a href="/local-seo/">Get more phone calls</a></li><li><a href="/hulu-advertising/">Advertise on Hulu</a></li><li><a href="/social-team/">Grow on social</a></li></ul>
+<ul class="chips" aria-label="Popular requests"><li><a href="/huntsville-seo-agency/">Rank #1 on Google</a></li><li><a href="/huntsville-ai-marketing/">Show up in ChatGPT</a></li><li><a href="/huntsville-web-design/">Get a new website</a></li><li><a href="/local-seo/">Get more phone calls</a></li><li><a href="/streaming-advertising/">Advertise on streaming TV</a></li><li><a href="/social-team/">Grow on social</a></li></ul>
 <ul class="hits" aria-label="Results" hidden></ul><p class="ask-none" hidden>No page matches that. Try a service or a city, or <a href="/contact/">contact us</a> and we'll point you the right way.</p><p class="sr" role="status"></p></div></div>
 <ul class="nav-list">
 ${link('Home', '/')}${link('About', '/about-us/')}

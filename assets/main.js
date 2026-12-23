@@ -95,7 +95,7 @@
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
   // Ask Zellus: search across every page and post
-  const hints = ['I want to rank #1 on Google…', 'I want to show up in ChatGPT…', 'I need a new website…', 'I want more phone calls…', 'I want to advertise on Hulu…'];
+  const hints = ['I want to rank #1 on Google…', 'I want to show up in ChatGPT…', 'I need a new website…', 'I want more phone calls…', 'I want to advertise on streaming TV…'];
   const tick = $('.tick'), hits = $('.hits'), chips = $('.chips'), none = $('.ask-none'), status = $('[role=status]', nav);
   if (/Mac|iPhone|iPad/.test(navigator.platform)) $('kbd', ask).textContent = '⌘ K';
   // The prompt runs through its examples once, then rests.
@@ -168,6 +168,24 @@
   // Reviews
   $$('.reviews').forEach(r => { const t = $('.reviews-track', r); $$('button', r).forEach(b => b.addEventListener('click', () => t.scrollBy({ left: b.dataset.dir * (t.firstElementChild.offsetWidth + 16), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }))); });
 
+  // Client logos: the row becomes a strip that rolls by on its own. It stops under the pointer, and the button holds it stopped.
+  if (!calm) $$('[data-roll]').forEach(r => { const b = $('button', r); r.classList.add('on'); b.hidden = false; b.addEventListener('click', () => b.setAttribute('aria-pressed', r.classList.toggle('paused'))); });
+
+  // Case studies: the first time a row scrolls into view, its number counts up and its pips light in step with it (22ms each, as in the CSS).
+  // Rows that arrive together start a beat apart. The hover panel grows out from where the pointer came in.
+  if (!calm) {
+    const seen = new IntersectionObserver(list => list.filter(e => e.isIntersecting).forEach((e, i) => {
+      const row = e.target, o = $('[data-count]', row), n = +o.dataset.count;
+      seen.unobserve(row);
+      setTimeout(() => {
+        const t0 = performance.now(), step = t => { const v = Math.min(n, (t - t0) / 22 | 0); o.textContent = v; if (v < n) requestAnimationFrame(step); else row.classList.remove('go'); };
+        row.classList.replace('wait', 'go'); requestAnimationFrame(step);
+      }, i * 160);
+    }), { threshold: .2 });
+    $$('.cases li').forEach(r => { r.classList.add('wait'); $('[data-count]', r).textContent = 0; seen.observe(r); });
+  }
+  $$('.cases a').forEach(a => a.addEventListener('pointerenter', e => a.style.setProperty('--x', e.clientX - a.getBoundingClientRect().left + 'px')));
+
   // Scorecards
   $$('form.score').forEach(f => {
     const guide = JSON.parse(f.dataset.guide), n = $$('fieldset', f).length;
@@ -181,7 +199,7 @@
     f.addEventListener('change', draw); f.addEventListener('reset', () => setTimeout(draw)); f.addEventListener('submit', e => e.preventDefault());
   });
 
-  // Hulu estimator: 3 cents per ad, $150/month management
+  // Streaming TV estimator: 3 cents per ad, $150/month management
   $$('form.est').forEach(f => {
     const b = $('#eb'), m = $('#em'), err = $('.est-err', f), usd = n => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
     const draw = () => {

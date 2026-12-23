@@ -5,6 +5,7 @@
   "phoneHref": "tel:+12567778848",
   "email": "craig@zellusmarketing.com",
   "gtag": "GT-KD7DBXW",
+  "reviewCount": 131,
   "hubspot": { "portal": "44523130", "region": "na1", "form": "648fc9e4-176f-4e68-8162-2a8220865d23" },
   "social": [
     ["facebook-logo", "Facebook", "https://www.facebook.com/zellusmarketing/"],
@@ -15,7 +16,7 @@
   "services": [
     ["Build", [["Website Design", "/huntsville-web-design/", "Fast, modern, conversion-ready"], ["Graphic Design", "/graphic-design/", "Brand assets that fit"], ["Video Marketing", "/video/", "Stories that convert"]]],
     ["Be found", [["Search Engine Optimization", "/huntsville-seo-agency/", "Rank for what matters"], ["Google Business Profile SEO", "/local-seo/", "Win in the local map pack"], ["A.I. Search Visibility", "/huntsville-ai-marketing/", "Get cited by ChatGPT & Gemini"]]],
-    ["Reach", [["Online Advertising", "/online-advertising/", "Targeted paid campaigns"], ["Hulu Advertising", "/hulu-advertising/", "Streaming TV reach"], ["Social Media Marketing", "/social-team/", "Engage and grow"]]],
+    ["Reach", [["Online Advertising", "/online-advertising/", "Targeted paid campaigns"], ["Streaming TV Advertising", "/streaming-advertising/", "TV ads, targeted by ZIP code"], ["Social Media Marketing", "/social-team/", "Engage and grow"]]],
     ["Plan", [["Strategic Marketing Planning", "/strategic-marketing-planning/", "A roadmap, not guesswork"], ["What is Digital Marketing?", "/what-is-digital-marketing/", "Start with the basics"], ["All Services", "/services/", "The full lineup"]]]
   ],
   "locations": [
@@ -29,7 +30,7 @@
     "/local-seo/": "local map maps pack calls phone reviews gbp near",
     "/huntsville-web-design/": "website site web redesign build rebuild page",
     "/online-advertising/": "ads ad ppc google adwords facebook leads advertise paid",
-    "/hulu-advertising/": "hulu streaming tv television commercial advertise",
+    "/streaming-advertising/": "hulu streaming tv television commercial advertise ctv ott connected disney",
     "/social-team/": "social facebook instagram linkedin tiktok grow followers",
     "/video/": "video commercial explainer production",
     "/graphic-design/": "logo brand branding graphics print",
@@ -42,6 +43,9 @@
     "/gulf-shores-digital-marketing-agency/": "beach baldwin"
   },
   "redirects": {
+    "/hulu-advertising/": "/streaming-advertising/",
+    "/hulu-estimator/": "/streaming-advertising-estimator/",
+    "/hulu-campaign-terms/": "/streaming-advertising-terms/",
     "/seo/": "/huntsville-seo-agency/",
     "/huntsville-seo/": "/huntsville-seo-agency/",
     "/marketing-agency-birmingham-al/": "/birmingham-marketing-agency/",
