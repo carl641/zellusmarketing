@@ -47,6 +47,7 @@
   // A four-point sparkle: each side curves in toward the middle.
   const star = (x, y, r, n = 6) => Array.from({ length: n * 4 }, (_, i) => { const u = i % n / n, a = (1 - u) ** 2 + .3 * u * (1 - u), b = u * u + .3 * u * (1 - u); return put([[[a, b], [-b, a], [-a, -b], [b, -a]][i / n | 0]], x, y, r)[0]; });
   const LETTER = [[-.78, -1], [-.18, 1], [.18, 1], [.78, -1], [.42, -1], [.3, -.55], [-.3, -.55], [-.42, -1]], COUNTER = [[-.2, -.22], [0, .5], [.2, -.22]];   // a capital A and the opening in it
+  const FLIGHT = [[0, 0, 6.1], [1.5, 0, 7.5], [1.5, 0, 9.5], [0, 0, 8.8]];   // one blade of a dart's flights, standing out from the dart's own line
   const NIB = [[0, 0], [.75, 1.1], [1.55, 2.4], [1.95, 3.6], [1.7, 4.9], [1.25, 5.7], [1.25, 6.9], [-1.25, 6.9], [-1.25, 5.7], [-1.7, 4.9], [-1.95, 3.6], [-1.55, 2.4], [-.75, 1.1]];
   const arc = (x, y, r0, r1, a0, a1, n = 9) => [...Array.from({ length: n + 1 }, (_, i) => { const a = mix(a0, a1, i / n); return [x + r1 * Math.cos(a), y + r1 * Math.sin(a)]; }), ...Array.from({ length: n + 1 }, (_, i) => { const a = mix(a1, a0, i / n); return [x + r0 * Math.cos(a), y + r0 * Math.sin(a)]; })];
   const lines = (part, z, c, rows) => rows.forEach(([x, y, w, h = .45]) => part.push(flat(rect(x, y, w, h), z, c)));
@@ -153,9 +154,11 @@
       const board = solid(ngon(0, 0, 9.6, 40), -.7, .5, K, K2);
       const rings = [0, 1, 2, 3, 4].map(i => lv(solid(ngon(0, 0, 9 - i * 1.85, 40 - i * 6), .5 + i * step, .5 + (i + 1) * step, i % 2 ? W : i < 4 ? O : blend(O, G, on), i % 2 ? LN : i < 4 ? OD : blend(OD, GD, on)), i + 1));
       // A dart is built point down, then leaned over and set with its point at x, y on the bullseye, or `back` along its own line from there.
+      // Its four flights are separate blades, each a sheet with a face on either side. Two plates crossed through each other
+      // would have no steady order to be painted in, and would flicker as the model turned.
       const dart = (x, y, a, b, s, back, body, wing) => {
-        const fin = () => each(solid([[0, 6.1], [1.5, 7.5], [1.5, 9.5], [0, 8.8], [-1.5, 9.5], [-1.5, 7.5]], -.09, .09, wing), p => [p[0], -p[2], p[1]]);
-        return [cone(ngon(0, 0, .3, 6), 1.3, [0, 0, 0], LN), solid(ngon(0, 0, .5, 8), 1.3, 4.3, K2, body), solid(ngon(0, 0, .26, 6), 4.3, 6.3, K2, K), fin(), spin(fin(), TAU / 4)]
+        const blade = i => spin([FLIGHT, FLIGHT.slice().reverse()].map(p => ({ p, c: wing })), i * TAU / 4);
+        return [cone(ngon(0, 0, .3, 6), 1.3, [0, 0, 0], LN), solid(ngon(0, 0, .5, 8), 1.3, 4.3, K2, body), solid(ngon(0, 0, .26, 6), 4.3, 6.3, K2, K), ...[0, 1, 2, 3].map(blade)]
           .map(part => lv(move(turn(each(part, p => [p[0] * s, p[1] * s, p[2] * s + back]), a, b), x, y, top), 6));
       };
       const u = clamp((t - .06) / (hit - .06), 0, 1), show = clamp(h * 4, 0, 1);
@@ -167,7 +170,7 @@
         c.push(flat(ngon(x, y, s * .8, 16), zz, GD, ngon(x, y, s * .7, 16)), flat(arc(x, y + .26 * s, .1 * s, .34 * s, .2, 4.4, 8), zz, W), flat(arc(x, y - .26 * s, .1 * s, .34 * s, -2.94, 1.26, 8), zz, W), flat(rect(x - .06 * s, y - .66 * s, .12 * s, 1.32 * s), zz, W));
         return lv(c, 7);
       }).filter(Boolean);
-      return [board, ...rings, ...dart(-.25, .1, -.55 + jolt * .05, .35, .9, 0, K, G), ...(show > .05 ? dart(.5, -.35, -.3, .62, .9 * show, 20 * (1 - u) ** 1.2, O, K) : []), ...coins];
+      return [board, ...rings, ...dart(-.25, .1, -.55 + jolt * .05, .35, .9, 0, K, G), ...(show > .05 ? dart(.5, -.35, -.3, .62, .9 * show, 20 * (1 - u) ** 1.2, G, K) : []), ...coins];
     } },
 
     // A phone with a post on screen. Active, the likes float up out of it.
@@ -281,7 +284,12 @@
   const items = els.map(el => {
     const def = MODELS[el.dataset.m3], cv = el.querySelector('canvas'), host = el.closest('a') || el;
     const s = { el, def, host, cx: cv.getContext('2d'), ry: def.ry, rx: def.rx, ty: def.ry, tx: def.rx, h: 0, th: 0, t0: 0, until: 0, vis: false, hot: false, near: false, met: false, w: 0, hh: 0 };
-    const size = () => { const r = Math.min(devicePixelRatio || 1, 2); s.w = el.clientWidth; s.hh = el.clientHeight; cv.width = s.w * r; cv.height = s.hh * r; s.cx.setTransform(r, 0, 0, r, 0, 0); render(s, (performance.now() - s.t0) / 1000); };
+    // As sharp as the screen, up to 3 dots to the pixel. Past 2, a canvas keeps to a budget of pixels, so phone tiles are drawn in full and the big desktop ones stay cheap to redraw.
+    const size = () => {
+      s.w = el.clientWidth; s.hh = el.clientHeight;
+      const r = Math.min(devicePixelRatio || 1, clamp(Math.sqrt(650000 / (s.w * s.hh || 1)), 2, 3));
+      cv.width = s.w * r; cv.height = s.hh * r; s.cx.setTransform(r, 0, 0, r, 0, 0); render(s, (performance.now() - s.t0) / 1000);
+    };
     new ResizeObserver(size).observe(el); el.classList.add('on');
     return s;
   });
