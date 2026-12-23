@@ -45,11 +45,13 @@
 
   /* ---------- the six models ---------- */
   // Each takes h (0 at rest, 1 when active) and t (seconds since it became active) and returns its parts.
+  // span is the width and height a model needs in its own units, and mid is how far down the tile its centre sits.
+  // Both are measured from every pose the model can reach, so nothing is cut off as it turns.
   // Parts are painted by level, then back to front: 0 is the base, 1 sits on it, and so on up to whatever floats in front.
   const lv = (part, n) => set(part, { lv: n });
   const MODELS = {
     // A browser window whose page lifts apart into layers, with a cursor that comes in to press the button.
-    web: { ry: -.46, rx: .17, span: [30, 23], floor: [9.6, 9], make(h, t) {
+    web: { ry: -.46, rx: .17, span: [24, 23], mid: .44, floor: [9.6, 9], make(h, t) {
       const z = n => .5 + n * (.85 + h * 1.5);
       const win = solid(rect(-10.5, -7.5, 21, 15), -.5, .5, W, K);
       win.push(flat(rect(-10.5, 5.2, 21, 2.3), .5, K), flat(rect(-4.4, 5.75, 13.6, 1.2), .5, K2));
@@ -71,7 +73,7 @@
     } },
 
     // A results page: the first result stands proud of the rest, and the lens travels up to it.
-    seo: { ry: -.48, rx: .15, span: [29, 25.5], floor: [10.6, 8], make(h, t) {
+    seo: { ry: -.48, rx: .15, span: [24.5, 26.5], mid: .45, floor: [10.6, 8], make(h, t) {
       const page = solid(rect(-9.5, -9.5, 19, 19), -.45, .45, W, K);
       const edge = (x, y, w, hh) => page.push(flat(rect(x - .16, y - .16, w + .32, hh + .32), .45, LN));
       edge(-8, 6.1, 16, 2.3); [-2.3, -5.6, -8.9].forEach(y => edge(-8, y, 16, 2.75));
@@ -94,7 +96,7 @@
     } },
 
     // A map with a rank at every point. Active, the low ranks turn green outward from the pin.
-    map: { ry: -.42, rx: .64, span: [32, 23.5], mid: .58, make(h, t) {
+    map: { ry: -.42, rx: .64, span: [29.5, 24.5], mid: .46, make(h, t) {
       const land = solid(rect(-11, -8, 22, 16), -1.2, 0, [221, 235, 223], K);
       land.push(flat(rect(-11, -8, 7.2, 5.4), 0, [196, 230, 202]), flat(rect(3.2, 2.2, 7.8, 5.8), 0, [196, 230, 202]), flat([[-11, 3.4], [-4.6, 8], [-11, 8]], 0, [203, 212, 204]));
       [[-11, -1.9, 22, 1.1], [-11, 3.5, 22, .8], [-4.6, -8, 1.1, 16], [2.2, -8, .8, 16]].forEach(r => land.push(flat(rect(...r), 0, W)));
@@ -115,7 +117,7 @@
     } },
 
     // A phone with a post on screen. Active, the likes float up out of it.
-    social: { ry: -.46, rx: .14, span: [28, 25.5], floor: [10.4, 7], make(h, t) {
+    social: { ry: -.46, rx: .14, span: [28.5, 24.2], mid: .52, floor: [10.4, 7], make(h, t) {
       const body = solid([[-5.6, -9.2], [5.6, -9.2], [6.4, -8.4], [6.4, 8.4], [5.6, 9.2], [-5.6, 9.2], [-6.4, 8.4], [-6.4, -8.4]], -.6, .6, K, K2);
       body.push(flat(rect(-5.5, -8.1, 11, 16.2), .6, W), flat(ngon(-4, 6.4, .85, 14), .6, G));
       lines(body, .6, K, [[-2.6, 6.5, 4.2, .55]]); lines(body, .6, LN, [[-2.6, 5.7, 2.6, .4], [-4.8, -5.6, 8.4, .45], [-4.8, -6.5, 5.6, .45]]);
@@ -129,14 +131,14 @@
       [-10.2, -8.3, -6.4].forEach(x => talk.push(flat(ngon(x, 3.5, .5, 10), 2.4 + fz, K)));
       const bz = 1.5 + h * .9, badge = solid(ngon(5.6, 8.7, 1.75, 18), .6, bz, G, GD); badge.push(flat(one(5.65, 8.7, .95), bz, W));
       const up = [0, 1, 2, 3].map(i => {
-        const p = frac(t * .42 + i / 4), s = Math.sin(p * Math.PI) * h * (.75 + i % 2 * .35);
-        return s > .12 && lv(solid(heart(-3.2 + Math.sin(p * 5 + i * 2) * 2.4 + i * 1.5, -3.5 + p * 13.5, s), 2.2 + p * 3 + i * .5, 2.75 + p * 3 + i * .5, i % 2 ? W : O, OD), 4);
+        const p = frac(t * .42 + i / 4), s = clamp(Math.sin(p * Math.PI) * 2.4, 0, 1) * h * (.75 + i % 2 * .35), z = 2.2 + p * 3 + i * .5;
+        return s > .2 && lv(solid(heart(-3.2 + Math.sin(p * 5 + i * 2) * 2.4 + i * 1.5, -3.5 + p * 13.5, s), z, z + s * .5, i % 2 ? W : O, OD), 4);   // each grows quickly, drifts up, then shrinks away
       }).filter(Boolean);
       return [body, lv(post, 1), lv(badge, 1), lv(talk, 3), lv(big, 3), ...up];
     } },
 
     // A clapperboard. Active, the stick claps shut and the play button comes forward.
-    video: { ry: -.46, rx: .16, span: [30, 29.5], mid: .63, floor: [10.2, 9.4], make(h, t) {
+    video: { ry: -.46, rx: .16, span: [25, 31.3], mid: .6, floor: [10.2, 9.4], make(h, t) {
       const board = solid(rect(-10, -8, 20, 11.6), -.6, .6, W, K);
       [[-10, .4, 20, .4], [-10, -3.2, 20, .4], [-3.2, .4, .4, 3.2], [3.6, .4, .4, 3.2]].forEach(r => board.push(flat(rect(...r), .6, K)));
       lines(board, .6, K2, [[-9.1, 2.4, 2.4], [-9.1, 1.4, 4.4, .7], [-2.2, 2.4, 2.4], [-2.2, 1.4, 4.2, .7], [4.6, 2.4, 2.4], [4.6, 1.4, 3.6, .7], [-9.1, -1.1, 3], [-9.1, -2.2, 6.2, .7], [-9.1, -4.4, 2.6], [-9.1, -5.6, 5, .7]]);
@@ -148,7 +150,7 @@
     } },
 
     // A television on its stand. Active, the featured show comes forward and the ad plays through.
-    tv: { ry: -.46, rx: .15, span: [31, 26], mid: .57, floor: [8.6, 9.4], make(h, t) {
+    tv: { ry: -.46, rx: .15, span: [29.5, 27.2], mid: .59, floor: [8.6, 9.4], make(h, t) {
       const box = solid(rect(-11.5, -5.2, 23, 13.2), -.55, .55, K, K2);
       box.push(flat(rect(-10.8, -4.5, 21.6, 11.8), .55, [58, 62, 59]));
       const neck = solid(rect(-1.6, -7.6, 3.2, 2.6), -.4, .3, K2, K), foot = solid(rect(-5.6, -8.3, 11.2, .8), -2.4, 2.4, K, K2);
