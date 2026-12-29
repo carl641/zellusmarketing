@@ -28,7 +28,6 @@ const load = dir => fs.readdirSync(`${ROOT}/content/${dir}`).filter(f => f.endsW
 const pages = load('pages');
 const posts = load('posts').sort((a, b) => b.date.localeCompare(a.date));
 const cats = data('categories');
-const reviews = data('reviews');
 
 /* ---------- components ---------- */
 // The Zellus glyph, from the corner coordinates used by the original 3D logo.
@@ -39,8 +38,8 @@ const btn = (t, h, c = '') => `<a class="btn ${c}" href="${h}">${t}</a>`;
 const partial = {
   form: () => `<div class="hs" data-hubspot><div class="hs-form-frame" data-region="${C.hubspot.region}" data-form-id="${C.hubspot.form}" data-portal-id="${C.hubspot.portal}"></div>
 <p class="hs-wait">Loading the form. If it doesn't appear, call <a href="${C.phoneHref}">${C.phone}</a> or email <a href="mailto:${C.email}">${C.email}</a>.</p></div>`,
-  reviews: () => `<div class="reviews"><div class="reviews-top"><p><strong>${C.reviewCount} Google reviews</strong></p><div class="reviews-nav"><button type="button" data-dir="-1" aria-label="Previous reviews">${icon('arrow-left')}</button><button type="button" data-dir="1" aria-label="Next reviews">${icon('arrow-right')}</button></div></div>
-<ul class="reviews-track" tabindex="0" aria-label="Google reviews">${reviews.map(r => `<li><span class="stars" role="img" aria-label="${r.stars} out of 5 stars">${icon('star').repeat(r.stars)}</span><p>${esc(r.text)}</p><footer>${esc(r.name)} <span>on Google, ${new Date(r.date).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</span></footer></li>`).join('')}</ul></div>`,
+  // The Trustindex widget. Its loader draws the reviews where the script tag sits, so the tag stays inside the div.
+  reviews: () => `<div class="reviews"><script defer async src="https://cdn.trustindex.io/loader.js?${C.trustindex}"></script></div>`,
   // Each row's number is also drawn as pips, one per ranking or position. "goal" adds a last green pip for reaching #1.
   cases: () => `<ul class="cases">${data('cases').map(c => `<li><a href="${c.href}"><b><span class="sr">${c.n}</span><span aria-hidden="true" data-count="${c.n}">${c.n}</span></b><span class="cases-k">${esc(c.k)}</span><div><h3>${esc(c.name)}</h3><p>${esc(c.text)}</p></div><span class="pips" aria-hidden="true">${Array.from({ length: c.n + (c.goal ? 1 : 0) }, (_, i) => `<i style="--i:${i}"${i === c.n ? ' class="goal"' : ''}></i>`).join('')}</span><span class="cases-go">${icon('arrow-right')}</span></a></li>`).join('\n')}</ul>`,
   mapslider: () => `<figure class="mapcmp"><div class="mapcmp-key" aria-hidden="true"><span>Before</span><span>After</span></div><div class="mapcmp-stage" style="--p:50%"><img src="/images/2024-08-copy-of-local-seo.webp" alt="After: the same map grid, nearly every point now ranks in the top 3" width="1080" height="1080"><img class="mapcmp-top" src="/images/2024-08-local-seo-1.webp" alt="Before: Google Maps ranking grid, most points outside the top 3" width="1080" height="1080"><span class="mapcmp-bar" aria-hidden="true"></span><input type="range" min="0" max="100" value="50" aria-label="Compare before and after map rankings"></div>
