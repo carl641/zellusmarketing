@@ -37,6 +37,7 @@
 .zm-seq li{border-top:4px solid var(--ink);padding-top:1rem}.zm-seq li.zm-go{border-color:var(--orange)}.zm-tag{display:none}.zm-seq p{margin:0;color:var(--ink-2)}
 .zm-sub{display:block;font-weight:700;color:var(--green-dk);margin-bottom:.35rem}
 .zm-split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,5vw,4.5rem);align-items:start}
+.zm-split .map{height:20rem;margin:1.75rem 0 0}
 .zm-card>img{margin-bottom:1.1rem;height:auto}.zm-checklist+.zm-btn{margin-top:1.75rem}.zm-checklist{list-style:none;margin-top:1.25rem;display:grid;gap:.7rem}.zm-checklist li{padding-left:1.6rem;position:relative}.zm-checklist li::before{content:"";position:absolute;left:0;top:.45em;width:.8rem;height:.45rem;border:solid var(--green-dk);border-width:0 0 3px 3px;rotate:-45deg}
 .zm-case{border:2px solid var(--ink);background:#fff}.zm-kpi{display:block;font-size:3rem;line-height:1;font-weight:850;font-stretch:122%;letter-spacing:-.04em;margin-block:.4rem 1rem}.zm-kpi small{display:block;font-size:1rem;font-weight:650;font-stretch:100%;letter-spacing:0;line-height:1.35;margin-top:.5rem}
 .zm-case dl{margin:0 0 1rem}.zm-case dt{font-weight:750;margin-top:.8rem}.zm-case dd{margin:0;color:var(--ink-2)}
