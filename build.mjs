@@ -35,6 +35,8 @@ const Z = [[.4, 0], [.4, 3.3], [3.2, 3.3], [0, 10], [13.7, 10], [13.7, 0], [10.4
 const mark = (cls = '') => `<svg class="mark ${cls}" viewBox="0 0 28.6 10" aria-hidden="true"><path d="M${Z.map(p => p.join(' ')).join('L')}ZM${Z.map(p => [+(28.6 - p[0]).toFixed(2), p[1]].join(' ')).join('L')}Z"/></svg>`;
 const btn = (t, h, c = '') => `<a class="btn ${c}" href="${h}">${t}</a>`;
 
+// The 3D service models, and the icon that stands in for each.
+const MODELS = { web: 'browser', seo: 'magnifying-glass', map: 'map-pin', ai: 'sparkle', ads: 'target', social: 'chats-circle', video: 'film-slate', tv: 'monitor-play', design: 'pen-nib' };
 const partial = {
   form: () => `<div class="hs" data-hubspot><div class="hs-form-frame" data-region="${C.hubspot.region}" data-form-id="${C.hubspot.form}" data-portal-id="${C.hubspot.portal}"></div>
 <p class="hs-wait">Loading the form. If it doesn't appear, call <a href="${C.phoneHref}">${C.phone}</a> or email <a href="mailto:${C.email}">${C.email}</a>.</p></div>`,
@@ -57,7 +59,7 @@ const partial = {
   areas: () => C.locations.map(([r, l]) => `<section class="area"><h2>${r}</h2><ul>${l.map(([n, h]) => `<li><a href="${h}">${n}${icon('arrow-right')}</a></li>`).join('')}</ul></section>`).join(''),
   icon: n => icon(n),
   // A 3D service model, drawn by assets/models.js. The icon shows until the script has drawn it, or if it never does.
-  model: n => `<span class="m3" data-m3="${n}">${icon({ web: 'browser', seo: 'magnifying-glass', map: 'map-pin', ai: 'sparkle', ads: 'target', social: 'chats-circle', video: 'film-slate', tv: 'monitor-play', design: 'pen-nib' }[n])}<canvas aria-hidden="true"></canvas></span>`,
+  model: n => { if (!MODELS[n]) throw new Error(`Unknown model "${n}"`); return `<span class="m3" data-m3="${n}">${icon(MODELS[n])}<canvas aria-hidden="true"></canvas></span>`; },
   mark: () => mark(),
   facts: () => `<ul class="facts"><li>${icon('star')}${C.reviewCount} Google reviews</li><li>${icon('certificate')}Google Partner</li><li>${icon('calendar-check')}Since 2012</li></ul>`,
 };
@@ -148,7 +150,7 @@ ${p.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" 
 <link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/styles.css">${p.layout === 'landing' ? '\n<link rel="stylesheet" href="/assets/landing.css">' : ''}${p.css ? `\n<link rel="stylesheet" href="${p.css}">` : ''}
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')}</script>
-<script src="/assets/main.js" defer data-gtag="${C.gtag}" data-host="${new URL(C.url).host}" data-hubspot="https://js.hsforms.net/forms/embed/${C.hubspot.portal}.js"></script>${p.js ? `\n<script src="${p.js}" defer></script>` : ''}
+<script src="/assets/main.js" defer data-gtag="${C.gtag}" data-host="${new URL(C.url).host}" data-hubspot="https://js.hsforms.net/forms/embed/${C.hubspot.portal}.js"></script>${[p.js, main.includes('data-m3=') && '/assets/models.js'].filter(Boolean).map(f => `\n<script src="${f}" defer></script>`).join('')}
 </head>
 <body class="p-${p.slug} l-${p.layout || 'post'}">
 ${header(url, !!p.date || url.startsWith('/category/'))}
@@ -162,7 +164,8 @@ ${footer(p.slug)}
 }
 
 /* ---------- layouts ---------- */
-const band = (h, sub = '') => `<section class="band"><div class="wrap"><h1>${h}</h1>${sub ? `<p>${sub}</p>` : ''}</div></section>`;
+// The orange band at the top of a page. With a model ("model" in a page's details), the model stands beside the heading.
+const band = (h, sub = '', m) => `<section class="band${m ? ' band-m' : ''}"><div class="wrap">${m ? '<div>' : ''}<h1>${h}</h1>${sub ? `<p>${sub}</p>` : ''}${m ? `</div>${partial.model(m)}` : ''}</div></section>`;
 
 // Group 3+ consecutive "h3/h4 + copy" runs into a grid, and pair before/after style image runs.
 function compose(html) {
@@ -201,9 +204,9 @@ const layouts = {
   raw: p => `<div class="wrap raw">${p.body}</div>`,
   page: p => {
     let b = p.body, sub = p.sub || '';
-    return band(esc(p.heading || p.title), sub) + `<div class="wrap prose${/privacy|terms/.test(p.slug) ? ' legalese' : ''}">${expand(compose(b))}</div>`;
+    return band(esc(p.heading || p.title), sub, p.model) + `<div class="wrap prose${/privacy|terms/.test(p.slug) ? ' legalese' : ''}">${expand(compose(b))}</div>`;
   },
-  service: p => band(esc(p.heading), p.sub ? esc(p.sub) : '') + `<div class="wrap service"><div class="prose">${expand(compose(p.body))}</div><aside class="card-form"><h2>${esc(p.formTitle || 'Contact our team')}</h2>${partial.form()}</aside></div>`,
+  service: p => band(esc(p.heading), p.sub ? esc(p.sub) : '', p.model) + `<div class="wrap service"><div class="prose">${expand(compose(p.body))}</div><aside class="card-form"><h2>${esc(p.formTitle || 'Contact our team')}</h2>${partial.form()}</aside></div>`,
   scorecard: p => {
     const d = data(p.slug);
     return `<section class="band band-iq"><div class="wrap"><p class="iq-sub">${esc(d.sub)}</p><h1>${esc(d.name)}</h1><p>${esc(d.intro)}</p></div></section>

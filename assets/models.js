@@ -1,6 +1,7 @@
-// The 3D service models on the home page. Like the hero sign, each one is a handful of flat shapes
-// extruded and drawn on a 2D canvas: no library, no WebGL. A model turns as the page scrolls, turns
-// toward the pointer, and plays a short action while it is hovered or focused.
+// The 3D service models: the tiles on the home page, the one beside each service page's heading, and the
+// Services list. Like the hero sign, each one is a handful of flat shapes extruded and drawn on a 2D canvas:
+// no library, no WebGL. A model turns as the page scrolls, turns toward the pointer, and plays a short
+// action while it is hovered or focused.
 (() => {
   const els = [...document.querySelectorAll('[data-m3]')];
   if (!els.length) return;
@@ -279,14 +280,16 @@
   };
 
   /* ---------- behaviour ---------- */
-  const group = els[0].closest('ul') || els[0].parentNode;
-  let raf = 0, moved = true, ptr = null;                                     // ptr: where the mouse is, while it is over the group
+  // Models that share a list, or the band a single one stands in, turn to the pointer together. ptr: where the mouse is, while it is over the group.
+  const groups = new Map(), group = el => { const n = el.closest('ul,.band') || el.parentNode; return groups.get(n) || groups.set(n, { ptr: null }).get(n); };
+  let raf = 0, moved = true;
   const items = els.map(el => {
     const def = MODELS[el.dataset.m3], cv = el.querySelector('canvas'), host = el.closest('a') || el;
-    const s = { el, def, host, cx: cv.getContext('2d'), ry: def.ry, rx: def.rx, ty: def.ry, tx: def.rx, h: 0, th: 0, t0: 0, until: 0, vis: false, hot: false, near: false, met: false, w: 0, hh: 0 };
+    // solo: a model that stands by itself rather than inside a link. It is its own thing to hover or tap.
+    const s = { el, def, host, g: group(el), solo: host === el, cx: cv.getContext('2d'), ry: def.ry, rx: def.rx, ty: def.ry, tx: def.rx, h: 0, th: 0, t0: 0, until: 0, vis: false, hot: false, near: false, met: false, w: 0, hh: 0 };
     // As sharp as the screen, up to 3 dots to the pixel. Past 2, a canvas keeps to a budget of pixels, so phone tiles are drawn in full and the big desktop ones stay cheap to redraw.
     const size = () => {
-      s.w = el.clientWidth; s.hh = el.clientHeight;
+      s.w = el.clientWidth; s.hh = el.clientHeight; s.rw = host.clientWidth || s.w;                    // rw: the width of the link it is in, or its own
       const r = Math.min(devicePixelRatio || 1, clamp(Math.sqrt(650000 / (s.w * s.hh || 1)), 2, 3));
       cv.width = s.w * r; cv.height = s.hh * r; s.cx.setTransform(r, 0, 0, r, 0, 0); render(s, (performance.now() - s.t0) / 1000);
     };
@@ -300,10 +303,13 @@
   const stop = s => { s.th = 0; s.until = 0; kick(); };
   const aim = s => {
     const r = s.el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-    // Every model turns to face the pointer while it is over the group.
-    if (ptr) { s.ty = clamp(s.def.ry + (ptr[0] - x) / r.width * .8, -.95, .3); s.tx = s.def.rx + clamp((ptr[1] - y) / r.height, -1.2, 1.2) * .16; return; }
-    // Otherwise it turns with its place on the screen, so scrolling the page turns it.
-    const u = clamp((y / innerHeight - .5) * 2, -1, 1);
+    // Every model turns to face the pointer while it is over the group, by how far away the pointer is in widths of the model's link:
+    // a small model in a wide row turns no faster than a tile does. One that stands alone has a whole band to follow the pointer across, so it turns less.
+    const ptr = s.g.ptr, dx = ptr && (ptr[0] - x) / s.rw;
+    if (ptr) { s.ty = s.solo ? s.def.ry + clamp(dx / 1.5, -1, 1) * .34 : clamp(s.def.ry + dx * .8, -.95, .3); s.tx = s.def.rx + clamp((ptr[1] - y) / r.height, -1.2, 1.2) * .16; return; }
+    // Otherwise it turns with its place on the screen, so scrolling the page turns it. It faces front in the middle of the screen,
+    // or where it sits before any scrolling if that is higher up, as it is beside a page's heading.
+    const u = clamp((y - Math.min(y + scrollY, innerHeight / 2)) / innerHeight * 2, -1, 1);
     s.ty = s.def.ry + u * .42; s.tx = s.def.rx + u * .1;
     // Without hover, a model plays once as it reaches the middle of the screen.
     const mid = Math.abs(u) < .34; if (!fine && mid && !s.near) start(s, 3600); s.near = mid;
@@ -333,8 +339,11 @@
     s.host.addEventListener('pointerleave', () => { if (!s.hot) return; s.hot = false; stop(s); });
     s.host.addEventListener('focus', () => { if (s.host.matches(':focus-visible')) start(s); });
     s.host.addEventListener('blur', () => { if (!s.hot) stop(s); });
+    if (s.solo) s.el.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') start(s, 3600); });   // a tap plays it again
   });
-  group.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; ptr = [e.clientX, e.clientY]; moved = true; kick(); });
-  group.addEventListener('pointerleave', () => { ptr = null; moved = true; kick(); });
+  groups.forEach((g, n) => {
+    n.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; g.ptr = [e.clientX, e.clientY]; moved = true; kick(); });
+    n.addEventListener('pointerleave', () => { g.ptr = null; moved = true; kick(); });
+  });
   ['scroll', 'resize'].forEach(t => addEventListener(t, () => { moved = true; kick(); }, { passive: true }));
 })();

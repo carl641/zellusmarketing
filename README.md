@@ -18,7 +18,7 @@ The finished website sits in the root of this repo, so GitHub Pages serves it di
 | Header, footer, layouts | `build.mjs` |
 | Styles | `assets/styles.css` (city and industry pages also use `landing.css`) |
 | Behaviour | `assets/main.js` |
-| 3D service models on the home page | `assets/models.js`; write `{{model name}}` in a page |
+| 3D service models | `assets/models.js`. Write `{{model name}}` in a page, or add `"model": "name"` to a page's details to stand one beside its heading. Names: `web`, `seo`, `map`, `ai`, `ads`, `social`, `video`, `tv`, `design` |
 | Images | add to `images/` |
 
 The page folders in the root (`about-us/`, `contact/` and so on), `index.html`, `404.html`, `search.json`, `sitemap.xml`, `robots.txt` and `_redirects` are generated, so edit `content/`, rebuild and commit the result. In `content/`, write links from the root (`/contact/`); the build makes them relative. Needs Node 21 or newer.
