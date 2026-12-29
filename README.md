@@ -9,8 +9,9 @@ The finished website sits in the root of this repo, so GitHub Pages serves it di
 | To change | Edit |
 |---|---|
 | A page or post | `content/pages/*.html`, `content/posts/*.html` |
-| Phone, email, nav lists, tracking IDs, redirects, Google review count | `content/site.json` |
-| Reviews, client logos, case-study list, press, videos, scorecards | `content/data/*.json` |
+| Phone, email, nav lists, tracking IDs, redirects, Google review count, Trustindex widget ID | `content/site.json` |
+| Reviews | The Trustindex widget, managed in the Trustindex dashboard; write `{{reviews}}` in a page |
+| Client logos, case-study list, press, videos, scorecards | `content/data/*.json` |
 | Icons | `content/data/icons.json` holds [Phosphor](https://phosphoricons.com) bold paths; write `{{icon name}}` in a page |
 | Words people type into Ask Zellus, per page | `askWords` in `content/site.json` |
 | Menu map: city dots and Alabama outline | `content/data/map.json` (a new city in `site.json` needs a dot here) |

@@ -264,9 +264,6 @@
     lay();
   }
 
-  // Reviews
-  $$('.reviews').forEach(r => { const t = $('.reviews-track', r); $$('button', r).forEach(b => b.addEventListener('click', () => t.scrollBy({ left: b.dataset.dir * (t.firstElementChild.offsetWidth + 16), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }))); });
-
   // Client logos: the row becomes a strip that rolls by on its own. It stops under the pointer, and the button holds it stopped.
   if (!calm) $$('[data-roll]').forEach(r => { const b = $('button', r); r.classList.add('on'); b.hidden = false; b.addEventListener('click', () => b.setAttribute('aria-pressed', r.classList.toggle('paused'))); });
 
