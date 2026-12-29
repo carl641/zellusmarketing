@@ -307,32 +307,106 @@
     f.addEventListener('input', draw); f.addEventListener('submit', e => e.preventDefault()); draw();
   });
 
-  // The 3D sign: the logo glyph extruded on a 2D canvas, turning toward the pointer.
+  // The 3D sign: the logo glyph extruded on a 2D canvas. Beside the text, with a mouse, it turns toward the pointer.
+  // On a phone, and on any screen without hover, it spins about its upright instead. It sits a little crooked on that
+  // upright, so it wobbles as it goes round. A drag spins or tips it by hand: let go and it coasts, loses that momentum
+  // and settles back into its own spin.
   const sign = $('[data-sign]');
   if (sign) {
-    const cv = $('canvas', sign), cx = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const cv = $('canvas', sign), cx = cv.getContext('2d'), loose = matchMedia('(max-width:900px),(hover:none)');
     const Z = [[.4, 10], [.4, 6.7], [3.2, 6.7], [0, 0], [13.7, 0], [13.7, 10], [10.4, 10], [10.4, 3.3], [5.2, 3.3], [8.3, 10]];
     const shapes = [Z.map(([x, y]) => [x - 14.3, y - 5]), Z.map(([x, y]) => [14.3 - x, y - 5]).reverse()];
-    const D = 1.7, CAM = 46; let w, h, k, ry = still ? -.22 : -.6, rx = .1, ty = -.22, tx = .1, raf = 0;
-    const size = () => { const r = Math.min(devicePixelRatio || 1, 2); w = sign.clientWidth; h = sign.clientHeight; cv.width = w * r; cv.height = h * r; cx.setTransform(r, 0, 0, r, 0, 0); k = w / 35; draw(); };
-    const P = (x, y, z) => { const c = Math.cos(ry), s = Math.sin(ry), X = x * c + z * s, Z1 = -x * s + z * c, a = Math.cos(rx), b = Math.sin(rx), Y = y * a - Z1 * b, Zz = y * b + Z1 * a, f = CAM / (CAM - Zz); return [w / 2 + X * f * k, h * .47 - Y * f * k, Zz]; };
-    const area = p => p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0);
-    const poly = (p, c) => { cx.beginPath(); p.forEach((a, i) => cx[i ? 'lineTo' : 'moveTo'](a[0], a[1])); cx.closePath(); cx.fillStyle = cx.strokeStyle = c; cx.lineWidth = .75; cx.lineJoin = 'round'; cx.fill(); cx.stroke(); };
-    const draw = () => {
-      cx.clearRect(0, 0, w, h);
-      const sides = [];
-      shapes.forEach(s => s.forEach((a, i) => {
-        const b = s[(i + 1) % s.length], qd = [P(a[0], a[1], D), P(b[0], b[1], D), P(b[0], b[1], -D), P(a[0], a[1], -D)];
-        if (area(qd) <= 0) return;
-        const nx = b[1] - a[1], ny = a[0] - b[0], l = Math.hypot(nx, ny), t = Math.max(0, -ny / l) * .5 + Math.abs(nx / l) * .25;
-        sides.push([qd.reduce((z, p) => z + p[2], 0), qd, `rgb(${38 + t * 60 | 0} ${40 + t * 58 | 0} ${38 + t * 56 | 0})`]);
-      }));
-      sides.sort((a, b) => a[0] - b[0]).forEach(s => poly(s[1], s[2]));
-      shapes.forEach(s => poly(s.map(p => P(p[0], p[1], D)), '#fff'));
+    const D = 1.7, CAM = 46, TAU = Math.PI * 2, SPIN = .6, LEAN = .2, lim = (v, n) => Math.min(n, Math.max(-n, v));   // SPIN: radians a second. LEAN: how crooked it sits.
+    let w, h, k, oy, m, spin = false, raf = 0, seen = true, last = 0;
+    let ry = calm ? -.22 : -.6, rx = .1, rz = 0, lean = 0, ty = -.22, tx = .1;           // the pose, and the pose the pointer asks for
+    let vy = 0, tip = 0, vt = 0, sway = 0, held = null, lx = 0, ly = 0, lt = 0, v0 = 0;  // spinning: its speed, how far it is tipped and how fast, and the drag
+    // As sharp as the screen, up to 3 dots to the pixel; past 2 the canvas keeps to a budget of pixels. Spinning, the canvas is a square.
+    const size = () => {
+      w = cv.clientWidth; h = cv.clientHeight; k = sign.clientWidth / 35; oy = spin ? h / 2 : h * .47;
+      const r = Math.min(devicePixelRatio || 1, Math.min(3, Math.max(2, Math.sqrt(12e5 / (w * h || 1)))));
+      cv.width = w * r; cv.height = h * r; cx.setTransform(r, 0, 0, r, 0, 0); draw();
     };
-    const tick = () => { ry += (ty - ry) * .07; rx += (tx - rx) * .07; draw(); raf = Math.abs(ty - ry) + Math.abs(tx - rx) > .001 ? requestAnimationFrame(tick) : 0; };
-    const go = () => { if (!raf) raf = requestAnimationFrame(tick); };
-    size(); sign.classList.add('on'); new ResizeObserver(size).observe(sign);
-    if (!still) { go(); $('.hero').addEventListener('pointermove', e => { ty = (e.clientX / innerWidth - .5) * .6; tx = .05 + (e.clientY / innerHeight - .5) * .2; go(); }); }
+    // A point of the sign as the camera sees it: leant on its upright, turned about it, tipped, then rolled.
+    const R = (x, y, z) => {
+      const [cl, sl, c, s, a, b, cr, sr] = m, y1 = y * cl - z * sl, z1 = y * sl + z * cl, X = x * c + z1 * s, Z1 = -x * s + z1 * c, Y = y1 * a - Z1 * b;
+      return [X * cr - Y * sr, X * sr + Y * cr, y1 * b + Z1 * a];
+    };
+    const P = (x, y, z) => { const p = R(x, y, z), f = CAM / (CAM - p[2]); return [w / 2 + p[0] * f * k, oy - p[1] * f * k, p[2]]; };
+    const poly = (p, c) => { cx.beginPath(); p.forEach((a, i) => cx[i ? 'lineTo' : 'moveTo'](a[0], a[1])); cx.closePath(); cx.fillStyle = cx.strokeStyle = c; cx.lineWidth = .75; cx.lineJoin = 'round'; cx.fill(); cx.stroke(); };
+    const off = (p, q) => (q[0] - p.a[0]) * p.nx + (q[1] - p.a[1]) * p.ny;               // how far q stands out from the wall p, on its outer side
+    const draw = () => {
+      m = [lean, ry, rx, rz].flatMap(a => [Math.cos(a), Math.sin(a)]);
+      cx.clearRect(0, 0, w, h);
+      const eye = [R(1, 0, 0)[2] * CAM, R(0, 1, 0)[2] * CAM, R(0, 0, 1)[2] * CAM];       // where the camera is, as the sign sees it
+      const front = shapes.map(s => s.map(p => P(p[0], p[1], D))), back = shapes.map(s => s.map(p => P(p[0], p[1], -D)));
+      let walls = [];
+      shapes.forEach((s, j) => s.forEach((a, i) => {
+        const n = (i + 1) % s.length, b = s[n], l = Math.hypot(b[1] - a[1], a[0] - b[0]), p = { a, b, nx: (b[1] - a[1]) / l, ny: (a[0] - b[0]) / l };
+        if (off(p, eye) <= 0) return;                                                    // it faces away
+        p.q = [front[j][i], front[j][n], back[j][n], back[j][i]]; p.z = p.q.reduce((z, v) => z + v[2], 0);
+        // Light: turning toward the pointer, the walls keep the tones they were drawn with. Spinning, it comes from above, in front and to the left.
+        const v = R(p.nx, p.ny, 0), t = spin ? Math.min(1, Math.max(0, .12 + v[1] * .55 + v[2] * .38 - v[0] * .2)) : Math.max(0, -p.ny) * .5 + Math.abs(p.nx) * .25;
+        p.c = `rgb(${38 + t * 60 | 0} ${40 + t * 58 | 0} ${38 + t * 56 | 0})`;
+        walls.push(p);
+      }));
+      // Walls go down back to front. One can go down when it hides none of those still waiting: seen from above, it lies wholly
+      // beyond each of them, or each of them lies wholly on the camera's side of it. Then the face that looks at the camera goes on top.
+      walls.sort((p, q) => p.z - q.z);
+      const hides = (p, q) => !(off(q, p.a) <= 1e-6 && off(q, p.b) <= 1e-6) && !(off(p, q.a) >= -1e-6 && off(p, q.b) >= -1e-6);
+      while (walls.length) {
+        const i = Math.max(0, walls.findIndex(p => walls.every(q => q === p || !hides(p, q))));
+        poly(walls[i].q, walls[i].c); walls.splice(i, 1);
+      }
+      if (Math.abs(eye[2]) > D) (eye[2] > 0 ? front : back).forEach(f => poly(f, '#fff'));
+    };
+    const tick = now => {
+      raf = 0;
+      if (!spin) {
+        ry += (ty - ry) * .07; rx += (tx - rx) * .07; draw();
+        if (Math.abs(ty - ry) + Math.abs(tx - rx) > .001) raf = requestAnimationFrame(tick);
+        return;
+      }
+      const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
+      if (held === null) {
+        vy += (SPIN - vy) * (1 - Math.exp(-dt / 1.5)); ry += vy * dt;                    // a push drains away, back to its own spin
+        vt -= (9 * tip + 1.9 * vt) * dt; tip += vt * dt;                                 // tipped over, it springs back upright
+        if (Math.abs(tip) > Math.PI) tip -= Math.sign(tip) * TAU;
+      }
+      sway += dt; rx = tip + .035 * Math.sin(sway * .43); rz = .03 * Math.sin(sway * .31 + 1);
+      draw(); if (seen) raf = requestAnimationFrame(tick);
+    };
+    const go = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    // Spinning or turning toward the pointer: this changes when the window is resized across the breakpoint.
+    const mode = () => {
+      spin = !calm && loose.matches; sign.classList.toggle('spin', spin); sign.classList.remove('held'); held = null;
+      if (spin) { lean = LEAN; vy = SPIN * 4; tip = rx; vt = 0; }
+      else { lean = rz = 0; ry -= TAU * Math.round(ry / TAU); }
+      size(); if (!calm) go();
+    };
+    mode(); sign.classList.add('on'); new ResizeObserver(size).observe(sign);
+    if (!calm) {
+      loose.addEventListener('change', mode);
+      new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; if (seen && spin) go(); }).observe(sign);
+      $('.hero').addEventListener('pointermove', e => { if (spin) return; ty = (e.clientX / innerWidth - .5) * .6; tx = .05 + (e.clientY / innerHeight - .5) * .2; go(); });
+      // The drag. Across the sign is about half a turn. The speed it is let go at is the speed of the last few moves.
+      sign.addEventListener('pointerdown', e => {
+        if (!spin || held !== null || e.button) return;
+        held = e.pointerId; lx = e.clientX; ly = e.clientY; lt = e.timeStamp; v0 = vy; vy = vt = 0;
+        sign.setPointerCapture(held); sign.classList.add('held'); e.preventDefault();
+      });
+      sign.addEventListener('pointermove', e => {
+        if (e.pointerId !== held) return;
+        const g = 3 / sign.clientWidth, dt = Math.max(.004, (e.timeStamp - lt) / 1000);
+        const dy = (e.clientX - lx) * g * (Math.cos(tip) < 0 ? -1 : 1), dx = (e.clientY - ly) * g;   // upside down, the near side is its back
+        ry += dy; tip += dx; vy += (lim(dy / dt, 18) - vy) * .5; vt += (lim(dx / dt, 18) - vt) * .5;
+        lx = e.clientX; ly = e.clientY; lt = e.timeStamp;
+      });
+      // Held still before letting go, there is no push. A touch that turns out to be the page scrolling leaves the spin as it was.
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => sign.addEventListener(t, e => {
+        if (e.pointerId !== held) return;
+        held = null; sign.classList.remove('held');
+        if (t !== 'pointerup') { vy = v0; vt = 0; } else if (e.timeStamp - lt > 90) vy = vt = 0;
+      }));
+    }
   }
 })();
