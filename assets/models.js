@@ -246,6 +246,21 @@
       nib.push(flat(rect(-.09, .5, .18, 2.7), nz, W), flat(ngon(0, 3.5, .48, 10), nz, W), flat(rect(-1.25, 5.7, 2.5, .42), nz, O));
       return [sq, lv(tri, 1), lv(disc, 2), lv(move(spin(nib, .7), cx + r * Math.cos(a), cy + r * Math.sin(a)), 3)];
     } },
+
+    // Two links of a chain. Active, they slide apart until the chain is taut, and a tick seals the join.
+    // The far link is in two halves, one painted behind the near link and one in front of it, so that each passes through the other.
+    link: { ry: -.42, rx: .2, span: [27, 23], mid: .47, floor: [9.4, 9.2], make(h, t) {
+      const a = .5, gap = 3.35 + ease(h) * .95 - Math.exp(-t * 5) * Math.sin(t * 24) * .22 * h, R = 4.1, r = 2.1, L = 3.1;
+      const pill = q => [...arc(L, 0, 0, q, -Math.PI / 2, Math.PI / 2, 14).slice(0, 15), ...arc(-L, 0, 0, q, Math.PI / 2, Math.PI * 1.5, 14).slice(0, 15)];
+      const c = (q, cx, a0, a1) => Array.from({ length: 13 }, (_, i) => { const w = mix(a0, a1, i / 12); return [cx + q * Math.cos(w), q * Math.sin(w)]; });
+      const H = Math.PI / 2, top = [...c(R, L, 0, H), ...c(R, -L, H, 2 * H), ...c(r, -L, 2 * H, H), ...c(r, L, H, 0)];
+      const pose = (p, x) => spin(move(p, x, 0), a);
+      const near = solid(pill(R), -1, 1, O, OD, pill(r));
+      const cut = p => solid(p, -1, 1, K, K2).filter(f => f.p.some(q => Math.abs(q[1]) > .001)), back = cut(top), front = cut(top.map(p => [p[0], -p[1]]));   // without the faces where the halves meet
+      const s = clamp(h * 1.4 - .2, 0, 1), z = 1.6 + h * 1.6, seal = solid(ngon(7.6, -5.6, 2.3 + s * .5, 22), z, z + .9, G, GD);
+      seal.push(flat(tick(7.6, -5.7, 1.3 + s * .3), z + .9, W));
+      return [pose(back, gap), lv(pose(near, -gap), 1), lv(pose(front, gap), 2), lv(seal, 3)];
+    } },
   };
 
   /* ---------- drawing ---------- */
@@ -281,7 +296,7 @@
 
   /* ---------- behaviour ---------- */
   // Models that share a list, or the band a single one stands in, turn to the pointer together. ptr: where the mouse is, while it is over the group.
-  const groups = new Map(), group = el => { const n = el.closest('ul,.band') || el.parentNode; return groups.get(n) || groups.set(n, { ptr: null }).get(n); };
+  const groups = new Map(), group = el => { const n = el.closest('ul,.band,.items') || el.parentNode; return groups.get(n) || groups.set(n, { ptr: null }).get(n); };
   let raf = 0, moved = true;
   const items = els.map(el => {
     const def = MODELS[el.dataset.m3], cv = el.querySelector('canvas'), host = el.closest('a') || el;
