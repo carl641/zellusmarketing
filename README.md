@@ -12,13 +12,13 @@ The finished website sits in the root of this repo, so GitHub Pages serves it di
 | Phone, email, nav lists, tracking IDs, redirects, Google review count, Trustindex widget ID | `content/site.json` |
 | Reviews | The Trustindex widget, managed in the Trustindex dashboard; write `{{reviews}}` in a page |
 | Client logos, case-study list, press, videos, scorecards | `content/data/*.json` |
-| Icons | `content/data/icons.json` holds [Phosphor](https://phosphoricons.com) bold paths; write `{{icon name}}` in a page |
+| Icons | `content/data/icons.json` holds [Phosphor](https://phosphoricons.com) bold paths; write `{{icon name}}` in a page. Start an `<h3>` or `<h4>` in a run of them with `{{icon name}}` or `{{model name}}` to show that graphic instead of the orange line on top |
 | Words people type into Ask Zellus, per page | `askWords` in `content/site.json` |
 | Menu map: city dots and Alabama outline | `content/data/map.json` (a new city in `site.json` needs a dot here) |
 | Header, footer, layouts | `build.mjs` |
 | Styles | `assets/styles.css` (city and industry pages also use `landing.css`) |
 | Behaviour | `assets/main.js` |
-| 3D service models | `assets/models.js`. Write `{{model name}}` in a page, or add `"model": "name"` to a page's details to stand one beside its heading. Names: `web`, `seo`, `map`, `ai`, `ads`, `social`, `video`, `tv`, `design` |
+| 3D service models | `assets/models.js`. Write `{{model name}}` in a page, or add `"model": "name"` to a page's details to stand one beside its heading. Names: `web`, `seo`, `map`, `ai`, `ads`, `social`, `video`, `tv`, `design`, `link` |
 | Images | add to `images/` |
 | Web design portfolio pictures | `images/site-*.webp`, 960 × 720 screenshots. Most client sites refuse to load inside another page, so they can't be live previews; retake one when a client's site changes |
 

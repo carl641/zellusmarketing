@@ -245,6 +245,13 @@ time{color:var(--ink-2);font-size:.92rem}
 .prose>.items,.prose>.figs,.prose>.cases,.prose>.reviews,.prose>.press,.prose>.logos,.prose>.videos,.prose>.sites,.prose>.certs,.prose>.table-wrap{max-width:none;margin-block:2rem}
 .prose figure{margin:2rem 0}.prose figure img{max-width:100%;margin:0}.prose blockquote,.raw blockquote{margin:2rem 0;padding:1.4rem 1.6rem;background:var(--orange-lt);font-size:1.15rem;font-weight:600}.prose blockquote p:last-child{margin:0}
 .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(20rem,100%),1fr));gap:2rem 2.5rem}.items.two{grid-template-columns:repeat(auto-fill,minmax(min(26rem,100%),1fr))}.items>div{border-top:4px solid var(--orange);padding-top:1.1rem}.items h3,.items h4{font-size:1.2rem;margin-bottom:.55rem}.items p,.items li{color:var(--ink-2)}.items>div>:last-child{margin-bottom:0}
+/* entries with a graphic have no line on top: an icon leads a tile, or stands beside the copy in two columns, and a 3D model fills the left of a tile */
+.items>:is(.has-icon,.has-model){border-top:0;padding-top:0}.items .has-icon>div>:last-child,.items .has-model>div>:last-child{margin-bottom:0}
+.items:has(>.has-icon):not(.two){gap:1rem}.items:not(.two)>.has-icon{background:var(--mist);padding:1.6rem}.items:not(.two)>.has-icon .ico{margin-bottom:1.2rem}
+.items.two>.has-icon{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.4rem;align-items:start}
+.items:has(>.has-model){gap:1rem}.items>.has-model{display:grid;grid-template-columns:minmax(0,13rem) minmax(0,1fr);gap:1.5rem;align-items:center;background:var(--mist);padding:1.6rem 1.6rem 1.6rem 1rem}.has-model .m3 .i{font-size:4rem}
+.items>.has-model:nth-child(4n+2),.items>.has-model:nth-child(4n+3){background:var(--orange-lt)}
+@media(max-width:1080px){.items>.has-model{grid-template-columns:minmax(0,1fr);align-content:start;padding:1.25rem 1.4rem 1.6rem}.has-model .m3{width:min(100%,17rem)}}
 .figs{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-block:2rem}.figs.n3{grid-template-columns:repeat(3,1fr)}.figs.n4{grid-template-columns:repeat(4,1fr)}.figs figure{margin:0!important;background:var(--mist);display:grid;place-items:center}.figs img{width:100%;max-height:420px;object-fit:contain}
 .table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:34rem;font-size:.98rem}th{background:var(--ink);color:#fff;text-align:left}th,td{padding:.75rem 1rem}td{border-bottom:1px solid var(--line)}
 .video{aspect-ratio:16/9;background:var(--ink)}.video iframe{width:100%;height:100%;border:0}.videos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(17rem,100%),1fr));gap:1rem;margin-block:1.5rem}

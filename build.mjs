@@ -36,7 +36,7 @@ const mark = (cls = '') => `<svg class="mark ${cls}" viewBox="0 0 28.6 10" aria-
 const btn = (t, h, c = '') => `<a class="btn ${c}" href="${h}">${t}</a>`;
 
 // The 3D service models, and the icon that stands in for each.
-const MODELS = { web: 'browser', seo: 'magnifying-glass', map: 'map-pin', ai: 'sparkle', ads: 'target', social: 'chats-circle', video: 'film-slate', tv: 'monitor-play', design: 'pen-nib' };
+const MODELS = { web: 'browser', seo: 'magnifying-glass', map: 'map-pin', ai: 'sparkle', ads: 'target', social: 'chats-circle', video: 'film-slate', tv: 'monitor-play', design: 'pen-nib', link: 'link' };
 const partial = {
   form: () => `<div class="hs" data-hubspot><div class="hs-form-frame" data-region="${C.hubspot.region}" data-form-id="${C.hubspot.form}" data-portal-id="${C.hubspot.portal}"></div>
 <p class="hs-wait">Loading the form. If it doesn't appear, call <a href="${C.phoneHref}">${C.phone}</a> or email <a href="mailto:${C.email}">${C.email}</a>.</p></div>`,
@@ -167,6 +167,11 @@ ${footer(p.slug)}
 // The orange band at the top of a page. A graphic always stands beside the heading: the page's 3D model ("model" in its details), or the Zellus mark.
 const band = (h, sub = '', m) => `<section class="band band-m"><div class="wrap"><div><h1>${h}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${m ? partial.model(m) : mark('band-mark')}</div></section>`;
 
+// One entry of such a grid. A heading that opens with {{icon name}} or {{model name}} gets that graphic beside its copy, in place of the orange line on top.
+const item = x => {
+  const m = x.match(/^<h[34]>(\{\{(icon|model) [\w-]+\}\})/);
+  return m ? `<div class="has-${m[2]}">${m[2] === 'icon' ? `<span class="ico">${m[1]}</span>` : m[1]}<div>${x.replace(m[1], '')}</div></div>` : `<div>${x}</div>`;
+};
 // Group consecutive "h3/h4 + copy" runs (min or more) into a grid, and pair before/after style image runs. Returns a list of blocks.
 function compose(html, min = 3) {
   const blocks = html.replace(/<p>\s*<a href="\/contact\/">([^<]{3,40})<\/a>\s*<\/p>/g, '<p><a class="btn" href="/contact/">$1</a></p>').split(/\n(?=<|\{\{)/).filter(b => b.trim());
@@ -179,7 +184,7 @@ function compose(html, min = 3) {
         if (k === j + 1) break;
         items.push(blocks.slice(j, k).join('\n')); j = k;
       }
-      if (items.length >= min && Math.max(...items.map(x => text(x).length)) < 900) { out.push(`<div class="items${items.length === 2 || items.length % 3 === 1 ? ' two' : ''}">${items.map(x => `<div>${x}</div>`).join('')}</div>`); i = j; continue; }
+      if (items.length >= min && Math.max(...items.map(x => text(x).length)) < 900) { out.push(`<div class="items${items.length === 2 || items.length % 3 === 1 ? ' two' : ''}">${items.map(item).join('')}</div>`); i = j; continue; }
     }
     if (blocks[i].startsWith('<figure')) {
       let j = i; while (j < blocks.length && blocks[j].startsWith('<figure')) j++;
