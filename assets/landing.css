@@ -5,9 +5,11 @@
 .zm-wrap{max-width:calc(var(--max) + 2*var(--gut));margin-inline:auto;padding-inline:var(--gut)}
 .zm-sec{padding-block:clamp(3rem,6.5vw,5.5rem)}
 .zm-sec--ink{background:var(--mist)}
-.zm-head{max-width:50rem;margin-bottom:clamp(1.75rem,3.5vw,2.75rem)}
+.zm-head{margin-bottom:clamp(1.75rem,3.5vw,2.75rem)}
 .zm-eyebrow{display:none}.zm-hero .zm-eyebrow{display:block;font-weight:700;margin:0 0 1rem}
-.zm-deck{font-size:1.125rem;color:var(--ink-2);max-width:62ch;margin:1.1rem 0 0}
+.zm-deck{font-size:1.125rem;color:var(--ink-2);margin:1.1rem 0 0}
+/* a section's heading and its opening copy share the row */
+@media(min-width:901px){.zm-head:has(.zm-deck){display:grid;grid-template-columns:1fr 1.15fr;gap:0 clamp(2rem,6vw,5rem);align-items:start}.zm-head .zm-deck{margin-top:.2rem}.zm-final .zm-wrap{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(2rem,6vw,5rem);align-items:center}.zm-final h2{grid-row:1/3}.zm-final .zm-deck{margin-top:0}.zm-final :is(.zm-deck,.zm-hero-cta){grid-column:2}}
 .zm-btn{display:inline-flex;align-items:center;border:2px solid var(--orange);background:var(--orange);color:var(--ink);font-weight:750;line-height:1.1;padding:.95em 1.5em;text-decoration:none;transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
 .zm-btn:hover{color:var(--ink);transform:translate(-3px,-3px);box-shadow:5px 5px 0 var(--ink)}.zm-btn:active{transform:none;box-shadow:none}
 .zm-btn--ghost{background:none;border-color:var(--ink)}
@@ -40,12 +42,14 @@
 .zm-split .map{height:20rem;margin:1.75rem 0 0}
 .zm-card>img{margin-bottom:1.1rem;height:auto}.zm-checklist+.zm-btn{margin-top:1.75rem}.zm-checklist{list-style:none;margin-top:1.25rem;display:grid;gap:.7rem}.zm-checklist li{padding-left:1.6rem;position:relative}.zm-checklist li::before{content:"";position:absolute;left:0;top:.45em;width:.8rem;height:.45rem;border:solid var(--green-dk);border-width:0 0 3px 3px;rotate:-45deg}
 .zm-case{border:2px solid var(--ink);background:#fff}.zm-kpi{display:block;font-size:3rem;line-height:1;font-weight:850;font-stretch:122%;letter-spacing:-.04em;margin-block:.4rem 1rem}.zm-kpi small{display:block;font-size:1rem;font-weight:650;font-stretch:100%;letter-spacing:0;line-height:1.35;margin-top:.5rem}
-.zm-case dl{margin:0 0 1rem}.zm-case dt{font-weight:750;margin-top:.8rem}.zm-case dd{margin:0;color:var(--ink-2)}
+.zm-case dl{margin:0 0 1rem}
+/* the map-pack figures stand as tall as the copy beside them */
+#zm-local-seo .zm-split{align-items:stretch}#zm-local-seo .zm-case{height:100%;justify-content:center;padding:clamp(1.6rem,3vw,2.75rem)}#zm-local-seo .zm-case dt{font-size:clamp(1.6rem,2.6vw,2.2rem);line-height:1.1;font-weight:850;font-stretch:118%;letter-spacing:-.03em}#zm-local-seo .zm-case dt:not(:first-child){margin-top:1.75rem}#zm-local-seo .zm-case dd{margin-top:.4rem;font-size:1.1rem}.zm-case dt{font-weight:750;margin-top:.8rem}.zm-case dd{margin:0;color:var(--ink-2)}
 #zm-landing h2+p:not(.zm-deck),#zm-landing h2+ul{margin-top:1.1rem}.zm-headshot{width:100%;height:auto;flex:none;aspect-ratio:1;object-fit:cover;object-position:top;margin-bottom:1.2rem}.zm-role{display:block;color:var(--green-dk);font-weight:700;margin-bottom:.6rem}
-.zm-faq{max-width:56rem}.zm-a p{color:var(--ink-2)}
+.zm-faq{display:grid;gap:.6rem 1rem;align-items:start}.zm-faq details{margin:0}@media(min-width:901px){.zm-faq{grid-template-columns:1fr 1fr}.zm-faq>:last-child:nth-child(odd){grid-column:1/-1}}.zm-a p{color:var(--ink-2)}
 .zm-post time{display:block;margin-bottom:.4rem}.zm-post h3 a{color:var(--ink);text-decoration-color:var(--orange)}
 .zm-cities{list-style:none;columns:2}.zm-cities a{display:block;padding:.3rem 0;color:var(--ink);font-weight:600}.zm-region-tag{font-weight:700;color:var(--green-dk);margin-bottom:.4rem}
 .zm-hublinks{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.25rem}.zm-hublinks a{border:2px solid var(--ink);color:var(--ink);padding:.5rem 1rem;font-weight:650;text-decoration:none}.zm-hublinks a:hover{background:var(--orange)}
-.zm-final h2{max-width:20ch;font-size:clamp(2rem,4.6vw,3.5rem)}
+.zm-final h2{font-size:clamp(2rem,4.6vw,3.5rem)}
 @media(max-width:900px){.zm-hero .zm-wrap,.zm-split{grid-template-columns:minmax(0,1fr)}.zm-stats{grid-template-columns:1fr 1fr}.zm-grid--3{grid-template-columns:1fr 1fr}.zm-grid--3>*{grid-column:auto!important}}
 @media(max-width:640px){.zm-grid--2,.zm-grid--3,.zm-grid--4{grid-template-columns:minmax(0,1fr)}}

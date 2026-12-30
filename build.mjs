@@ -60,7 +60,7 @@ const partial = {
   icon: n => icon(n),
   // A 3D service model, drawn by assets/models.js. The icon shows until the script has drawn it, or if it never does.
   model: n => { if (!MODELS[n]) throw new Error(`Unknown model "${n}"`); return `<span class="m3" data-m3="${n}">${icon(MODELS[n])}<canvas aria-hidden="true"></canvas></span>`; },
-  mark: () => mark(),
+  mark: c => mark(c),
   facts: () => `<ul class="facts"><li>${icon('star')}${C.reviewCount} Google reviews</li><li>${icon('certificate')}Google Partner</li><li>${icon('calendar-check')}Since 2012</li></ul>`,
 };
 const expand = h => h.replace(/\{\{(\w+)(?: ([\w-]+))?\}\}/g, (m, k, a) => { if (!partial[k]) throw new Error('Unknown partial ' + m); return partial[k](a); });
@@ -164,11 +164,11 @@ ${footer(p.slug)}
 }
 
 /* ---------- layouts ---------- */
-// The orange band at the top of a page. With a model ("model" in a page's details), the model stands beside the heading.
-const band = (h, sub = '', m) => `<section class="band${m ? ' band-m' : ''}"><div class="wrap">${m ? '<div>' : ''}<h1>${h}</h1>${sub ? `<p>${sub}</p>` : ''}${m ? `</div>${partial.model(m)}` : ''}</div></section>`;
+// The orange band at the top of a page. A graphic always stands beside the heading: the page's 3D model ("model" in its details), or the Zellus mark.
+const band = (h, sub = '', m) => `<section class="band band-m"><div class="wrap"><div><h1>${h}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${m ? partial.model(m) : mark('band-mark')}</div></section>`;
 
-// Group 3+ consecutive "h3/h4 + copy" runs into a grid, and pair before/after style image runs.
-function compose(html) {
+// Group consecutive "h3/h4 + copy" runs (min or more) into a grid, and pair before/after style image runs. Returns a list of blocks.
+function compose(html, min = 3) {
   const blocks = html.replace(/<p>\s*<a href="\/contact\/">([^<]{3,40})<\/a>\s*<\/p>/g, '<p><a class="btn" href="/contact/">$1</a></p>').split(/\n(?=<|\{\{)/).filter(b => b.trim());
   const out = []; let i = 0;
   while (i < blocks.length) {
@@ -179,7 +179,7 @@ function compose(html) {
         if (k === j + 1) break;
         items.push(blocks.slice(j, k).join('\n')); j = k;
       }
-      if (items.length >= 3 && Math.max(...items.map(x => text(x).length)) < 900) { out.push(`<div class="items${items.length % 3 === 1 ? ' two' : ''}">${items.map(x => `<div>${x}</div>`).join('')}</div>`); i = j; continue; }
+      if (items.length >= min && Math.max(...items.map(x => text(x).length)) < 900) { out.push(`<div class="items${items.length === 2 || items.length % 3 === 1 ? ' two' : ''}">${items.map(x => `<div>${x}</div>`).join('')}</div>`); i = j; continue; }
     }
     if (blocks[i].startsWith('<figure')) {
       let j = i; while (j < blocks.length && blocks[j].startsWith('<figure')) j++;
@@ -195,21 +195,75 @@ function compose(html) {
     }
     out.push(blocks[i++]);
   }
+  return out;
+}
+
+// Lays out a full-width page so that no section leaves its right side empty. Copy beside a lone picture shares the row with it,
+// two neighbouring sections of short copy stand side by side, a short section puts its heading beside its copy, and longer copy runs in two columns.
+function fill(blocks, pairs = true) {
+  const kind = b => /^<figure|^<div class="video"/.test(b) ? 'media' : /^<(p|h[34]|ul|ol|blockquote)>/.test(b) ? 'copy' : 'wide';
+  const short = s => s?.h && s.parts[0]?.k === 'copy' && s.parts[1]?.k !== 'media' && size(s.parts[0]) <= 1000;
+  const secs = [{ h: '', parts: [] }];
+  for (const b of blocks) {
+    if (b.startsWith('<h2')) { secs.push({ h: b, parts: [] }); continue; }
+    const s = secs.at(-1), k = kind(b), last = s.parts.at(-1);
+    if (k === 'copy' && last?.k === 'copy') last.b.push(b);
+    // Copy that follows a picture joins the copy before it.
+    else if (k === 'copy' && last?.k === 'media' && s.parts.at(-2)?.k === 'copy' && size(s.parts.at(-2)) + text(b).length < 1800) s.parts.at(-2).b.push(b);
+    else s.parts.push({ k, b: [b] });
+  }
+  // A picture with no copy of its own goes with the section after it.
+  secs.forEach((s, i) => {
+    const at = s.parts.length - 1, next = secs[i + 1];
+    if (s.parts[at]?.k === 'media' && s.parts[at - 1]?.k !== 'copy' && next?.parts[0]?.k === 'copy' && next.parts[1]?.k !== 'media') next.parts.splice(1, 0, s.parts.pop());
+  });
+  // A quote that closes a section stands beside the next section, when that one is short.
+  secs.forEach((s, i) => {
+    const p = s.parts.at(-1), next = secs[i + 1];
+    if (p?.k === 'copy' && p.b.length > 1 && p.b.at(-1).startsWith('<blockquote') && next && short(next)) next.quote = p.b.pop();
+  });
+  const out = [];
+  const render = (h, parts) => {
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i], next = parts[i + 1], html = p.b.join('\n'), head = i ? '' : h;
+      if (p.k === 'copy' && next?.k === 'media') { out.push(`<div class="media"><div>${head}${html}</div>${next.b[0]}</div>`); i++; continue; }
+      if (p.k === 'media' && next?.k === 'copy') { out.push(`<div class="media"><div>${head}${next.b.join('\n')}</div>${html}</div>`); i++; continue; }
+      if (p.k !== 'copy') { out.push(head + html); continue; }
+      const n = size(p);
+      if (head && n <= 520) out.push(`<div class="row">${head}<div>${html}</div></div>`);
+      else out.push(`${head}<div class="${n > (p.b.length > 1 ? 200 : 420) ? 'two' : 'one'}">${html}</div>`);
+    }
+    if (h && !parts.length) out.push(h);
+  };
+  for (let i = 0; i < secs.length; i++) {
+    const a = secs[i], b = secs[i + 1];
+    if (a.quote) {
+      out.push(`<div class="pair quoted">${a.quote}<div>${a.h}${a.parts[0].b.join('\n')}</div></div>`);
+      render('', a.parts.slice(1));
+    } else if (pairs && short(a) && !b?.quote && a.parts.length === 1 && short(b) && even(a, b)) {
+      out.push(`<div class="pair">${[a, b].map(s => `<div>${s.h}${s.parts[0].b.join('\n')}</div>`).join('')}</div>`);
+      render('', b.parts.slice(1)); i++;
+    } else render(a.h, a.parts);
+  }
   return out.join('\n');
 }
+// Whether two sections come out near enough the same height to stand side by side. Counts lines of about 62 characters.
+const lines = s => (s.parts[0].b.join('').match(/<(p|li|h[34])\b[\s\S]*?<\/\1>/g) || []).reduce((n, x) => n + Math.ceil(text(x).length / 62) + (x.startsWith('<li') ? 0 : .8), 0);
+const even = (a, b) => { const [x, y] = [lines(a), lines(b)]; return Math.max(x, y) - Math.min(x, y) < 5 || Math.max(x, y) / Math.min(x, y) < 1.9; };
+const size = p => p.b.reduce((n, b) => n + text(b).length, 0);
 
 const layouts = {
   bespoke: p => expand(p.body),
   landing: p => expand(p.body),
   raw: p => `<div class="wrap raw">${p.body}</div>`,
   page: p => {
-    let b = p.body, sub = p.sub || '';
-    return band(esc(p.heading || p.title), sub, p.model) + `<div class="wrap prose${/privacy|terms/.test(p.slug) ? ' legalese' : ''}">${expand(compose(b))}</div>`;
+    const legal = /privacy|terms-and/.test(p.slug);
+    return band(esc(p.heading || p.title), p.sub || '', p.model) + `<div class="wrap prose wide${legal ? ' legalese' : ''}">${expand(fill(compose(p.body, 2), !legal))}</div>`;
   },
-  service: p => band(esc(p.heading), p.sub ? esc(p.sub) : '', p.model) + `<div class="wrap service"><div class="prose">${expand(compose(p.body))}</div><aside class="card-form"><h2>${esc(p.formTitle || 'Contact our team')}</h2>${partial.form()}</aside></div>`,
+  service: p => band(esc(p.heading), p.sub ? esc(p.sub) : '', p.model) + `<div class="wrap service"><div class="prose">${expand(compose(p.body).join('\n'))}</div><aside class="card-form"><h2>${esc(p.formTitle || 'Contact our team')}</h2>${partial.form()}</aside></div>`,
   scorecard: p => {
     const d = data(p.slug);
-    return `<section class="band band-iq"><div class="wrap"><p class="iq-sub">${esc(d.sub)}</p><h1>${esc(d.name)}</h1><p>${esc(d.intro)}</p></div></section>
+    return `<section class="band band-m band-iq"><div class="wrap"><div><p class="iq-sub">${esc(d.sub)}</p><h1>${esc(d.name)}</h1><p>${esc(d.intro)}</p></div>${mark('band-mark')}</div></section>
 <section class="wrap iq"><h2>The 1-5 maturity scale</h2><ol class="scale">${d.scale.map(s => `<li><b>${s.n}</b><h3>${esc(s.t)}</h3><p>${esc(s.p)}</p></li>`).join('')}</ol>
 <h2 id="scorecard">${esc(d.name)} scorecard</h2><p class="iq-how">Score each area honestly. Your total and average update as you go, and nothing you enter leaves your browser.</p>
 <form class="score" data-guide="${esc(JSON.stringify(d.guide))}">${d.areas.map((a, i) => `<fieldset><legend>${esc(a.t)}</legend><p>${esc(a.q)}</p><div class="score-opts">${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="a${i}" value="${n}"><span>${n}</span></label>`).join('')}</div><p class="next">Next step: ${esc(a.n)}</p></fieldset>`).join('')}
@@ -227,9 +281,8 @@ const layouts = {
     const body = p.body.replace(/<h2>([\s\S]*?)<\/h2>/g, (m, t) => {
       const id = `s${toc.length + 1}`; toc.push([id, text(t)]); return `<h2 id="${id}">${t}</h2>`;
     });
-    return `<article class="article"><header class="wrap article-head"><p class="crumb"><a href="/marketing-blog/">Blog</a>${cat.map(c => `<a href="/category/${c.slug}/">${esc(c.name)}</a>`).join('')}</p><h1>${esc(p.title)}</h1><p class="meta"><time datetime="${p.date}">${day(p.date)}</time> ${mins} min read</p></header>
-${p.image && p.image.w >= 500 ? `<figure class="wrap article-img"><img src="${p.image.src}" alt="" width="${p.image.w}" height="${p.image.h}" fetchpriority="high"></figure>` : ''}
-<div class="wrap article-body">${toc.length > 2 ? `<nav class="toc" aria-label="In this article"><h2>In this article</h2><ol>${toc.map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join('')}</ol></nav>` : ''}<div class="prose">${body}</div></div></article>
+    return `<article class="article"><header class="wrap article-head${p.image && p.image.w >= 500 ? ' has-img' : ''}"><div><p class="crumb"><a href="/marketing-blog/">Blog</a>${cat.map(c => `<a href="/category/${c.slug}/">${esc(c.name)}</a>`).join('')}</p><h1>${esc(p.title)}</h1><p class="meta"><time datetime="${p.date}">${day(p.date)}</time> ${mins} min read</p></div>${p.image && p.image.w >= 500 ? `<img src="${p.image.src}" alt="" width="${p.image.w}" height="${p.image.h}" fetchpriority="high">` : ''}</header>
+<div class="wrap article-body"><aside class="post-side">${toc.length > 2 ? `<nav class="toc" aria-label="In this article"><h2>In this article</h2><ol>${toc.map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join('')}</ol></nav>` : ''}<div class="side-cta">${mark()}<h2>Want a hand with your marketing?</h2><p>Tell us what you need and we’ll point you the right way.</p>${btn('Contact Us', '/contact/', 'ink')}</div></aside><div class="prose">${body}</div></div></article>
 <section class="wrap related"><h2>Keep reading</h2><ul class="post-grid">${more.map(card).join('')}</ul></section>`;
   },
 };
