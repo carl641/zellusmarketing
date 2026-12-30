@@ -20,6 +20,7 @@ The finished website sits in the root of this repo, so GitHub Pages serves it di
 | Behaviour | `assets/main.js` |
 | 3D service models | `assets/models.js`. Write `{{model name}}` in a page, or add `"model": "name"` to a page's details to stand one beside its heading. Names: `web`, `seo`, `map`, `ai`, `ads`, `social`, `video`, `tv`, `design` |
 | Images | add to `images/` |
+| Web design portfolio pictures | `images/site-*.webp`, 960 × 720 screenshots. Most client sites refuse to load inside another page, so they can't be live previews; retake one when a client's site changes |
 
 The page folders in the root (`about-us/`, `contact/` and so on), `index.html`, `404.html`, `search.json`, `sitemap.xml`, `robots.txt` and `_redirects` are generated, so edit `content/`, rebuild and commit the result. In `content/`, write links from the root (`/contact/`); the build makes them relative. Needs Node 21 or newer.
 
@@ -28,6 +29,8 @@ npm run build   # write the pages
 npm run dev     # build, then serve http://localhost:4173
 npm run check   # find broken links, missing images, missing alt text
 ```
+
+Pages with the `page` layout are laid out by `fill()` in `build.mjs`, so no section leaves its right side empty: short sections stand side by side, longer copy runs in two columns, and a lone picture shares a row with the copy next to it.
 
 ## New post
 
